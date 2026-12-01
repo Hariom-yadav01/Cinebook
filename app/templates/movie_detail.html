@@ -1,0 +1,45 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ movie.title }}{% endblock %}
+
+{% block content %}
+
+<div class="card shadow-sm">
+
+    <div class="card-body p-4">
+
+        <h2>{{ movie.title }}</h2>
+
+        <hr>
+
+        <p><strong>Genre:</strong> {{ movie.genre or "N/A" }}</p>
+
+        <p><strong>Language:</strong> {{ movie.language or "N/A" }}</p>
+
+        <p><strong>Duration:</strong>
+            {{ movie.duration_minutes }} minutes
+        </p>
+
+        <p><strong>Release Date:</strong>
+            {{ movie.release_date or "N/A" }}
+        </p>
+
+        <p><strong>Rating:</strong>
+            {{ movie.rating or "Not rated" }}/10
+        </p>
+
+        <h5 class="mt-4">Description</h5>
+
+        <p>{{ movie.description or "No description available." }}</p>
+
+        <a href="{{ url_for('movies.movie_list') }}"
+           class="btn btn-secondary">
+            Back to Movies
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

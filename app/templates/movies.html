@@ -1,0 +1,106 @@
+
+{% extends "base.html" %}
+
+{% block title %}Movies{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4">Explore Movies</h2>
+
+<form method="GET" class="row g-2 mb-4">
+
+    <div class="col-md-5">
+        <input
+            type="text"
+            name="search"
+            class="form-control"
+            placeholder="Search movie..."
+            value="{{ search }}"
+        >
+    </div>
+
+    <div class="col-md-3">
+        <select name="genre" class="form-select">
+            <option value="">All Genres</option>
+
+            {% for item in genres %}
+                <option value="{{ item }}"
+                    {% if selected_genre == item %}selected{% endif %}>
+                    {{ item }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <select name="language" class="form-select">
+            <option value="">All Languages</option>
+
+            {% for item in languages %}
+                <option value="{{ item }}"
+                    {% if selected_language == item %}selected{% endif %}>
+                    {{ item }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-1">
+        <button class="btn btn-primary w-100">Go</button>
+    </div>
+
+</form>
+
+<div class="row g-4">
+
+    {% for movie in movies %}
+
+        <div class="col-md-4 col-lg-3">
+
+            <div class="card h-100 shadow-sm">
+
+                <div class="card-body">
+
+                    <h5 class="card-title">{{ movie.title }}</h5>
+
+                    <p class="text-muted mb-1">
+                        {{ movie.genre or "Genre not specified" }}
+                    </p>
+
+                    <p class="mb-1">
+                        Language: {{ movie.language or "N/A" }}
+                    </p>
+
+                    <p class="mb-1">
+                        Duration: {{ movie.duration_minutes }} minutes
+                    </p>
+
+                    <p class="mb-3">
+                        Rating: {{ movie.rating or "Not rated" }}/10
+                    </p>
+
+                    <a
+                        href="{{ url_for('movies.movie_detail', movie_id=movie.movie_id) }}"
+                        class="btn btn-outline-primary w-100">
+                        View Details
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <div class="col-12">
+            <div class="alert alert-info">
+                No movies found.
+            </div>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

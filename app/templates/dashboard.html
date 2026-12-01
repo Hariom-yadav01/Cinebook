@@ -1,0 +1,29 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+
+        <h2>Welcome, {{ current_user.name }}!</h2>
+
+        <p>Email: {{ current_user.email }}</p>
+        <p>Account type: {{ current_user.role }}</p>
+
+        <hr>
+
+        <h4>Movie Reservation Dashboard</h4>
+        <p>Your account is ready. Movie browsing and booking will be added in upcoming phases.</p>
+
+        <form method="POST" action="{{ url_for('auth.logout') }}">
+            {{ logout_form.hidden_tag() }}
+            {{ logout_form.submit(class="btn btn-danger") }}
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}
