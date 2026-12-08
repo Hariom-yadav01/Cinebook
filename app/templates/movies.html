@@ -228,15 +228,19 @@
             <div class="movie-card">
 
                 <!-- Movie Poster -->
-                <div class="movie-poster">
-
+                                    
                     {% if movie.poster_url %}
                         <img
                             src="{{ movie.poster_url }}"
                             alt="{{ movie.title }} poster"
                             class="movie-poster-img"
                             loading="lazy"
+                            onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';"
                         >
+                        <div class="poster-placeholder" style="display:none;">
+                            <span>🎬</span>
+                            <p>Poster unavailable</p>
+                        </div>
                     {% else %}
                         <div class="poster-placeholder">
                             <span>🎬</span>

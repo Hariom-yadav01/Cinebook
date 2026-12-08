@@ -1,8 +1,9 @@
-from flask import Flask, redirect, url_for, render_template
+from flask import Flask, app, redirect, url_for, render_template
 from flask_login import login_required, current_user
 from sqlalchemy import text
 from app.forms.auth_forms import LogoutForm
 from app.routes.movies import movies_bp
+from flask_wtf.csrf import CSRFProtect
 
 from config import Config
 from app.extensions import db, migrate, bcrypt, login_manager
@@ -12,6 +13,8 @@ def create_app():
 
     app = Flask(__name__)
     app.config.from_object(Config)
+    csrf = CSRFProtect()
+    csrf.init_app(app)
 
     db.init_app(app)
     migrate.init_app(app, db)

@@ -1,0 +1,85 @@
+
+{% extends "base.html" %}
+
+{% block title %}Booking Confirmation | CineBook{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="text-center mb-4">
+
+        <div style="font-size:65px;">🎉</div>
+
+        <h2 class="text-white fw-bold mt-3">
+            Booking Created Successfully!
+        </h2>
+
+        <p class="text-muted">
+            Your booking has been saved in CineBook.
+        </p>
+
+    </div>
+
+    <div class="card mx-auto"
+         style="max-width:550px; background:#141827;
+                border:1px solid #272b3b; color:white;">
+
+        <div class="card-body p-4">
+
+            <h4 class="fw-bold mb-4">Booking Details</h4>
+
+            <p>
+                <strong>Booking ID:</strong>
+                {{ booking.booking_id }}
+            </p>
+
+            <p>
+                <strong>Movie:</strong>
+                {{ booking.show.movie.title }}
+            </p>
+
+            <p>
+                <strong>Theatre:</strong>
+                {{ booking.show.screen.theatre.name }}
+            </p>
+
+            <p>
+                <strong>Screen:</strong>
+                {{ booking.show.screen.screen_name }}
+            </p>
+
+            <p>
+                <strong>Show Time:</strong>
+                {{ booking.show.show_time.strftime('%d %b %Y, %I:%M %p') }}
+            </p>
+
+            <p>
+                <strong>Seats:</strong>
+                {% for item in booking.booking_seats %}
+                    {{ item.seat.seat_number }}{% if not loop.last %}, {% endif %}
+                {% endfor %}
+            </p>
+
+            <hr style="border-color:#3b4255;">
+
+            <h4 style="color:#a78bfa;">
+                Total: ₹{{ booking.total_amount }}
+            </h4>
+
+            <p class="mt-3">
+                <strong>Status:</strong>
+                <span class="badge bg-warning text-dark">
+                    {{ booking.status }}
+                </span>
+            </p>
+
+            <a href="{{ url_for('dashboard') }}"
+               class="btn btn-primary w-100 mt-3">
+                Go to Dashboard
+            </a>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

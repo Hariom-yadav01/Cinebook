@@ -140,7 +140,12 @@
                     src="{{ movie.poster_url }}"
                     alt="{{ movie.title }} poster"
                     class="detail-poster"
+                    onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';"
                 >
+                <div class="poster-placeholder" style="display:none;">
+                    <span>🎬</span>
+                    <p>Poster unavailable</p>
+                </div>
             {% else %}
                 <div class="poster-placeholder">
                     <span>🎬</span>
@@ -197,14 +202,89 @@
                 <p class="detail-description">
                     {{ movie.description or "Movie description is not available yet." }}
                 </p>
+                <!-- Available Shows -->
+                <div class="mt-4">
+
+                    <h4 class="detail-heading mb-3">Available Shows</h4>
+
+                    {% if shows %}
+
+                        <div class="row g-3">
+
+                            {% for show in shows %}
+
+                                <div class="col-12 col-lg-6">
+
+                                    <div class="meta-item h-100">
+
+                                        <h6 class="text-white fw-bold mb-3">
+                                            {{ show.screen.theatre.name }}
+                                        </h6>
+
+                                        <p class="mb-2">
+                                            <strong>Location:</strong>
+                                            {{ show.screen.theatre.city }}
+                                        </p>
+
+                                        <p class="mb-2">
+                                            <strong>Screen:</strong>
+                                            {{ show.screen.screen_name }}
+                                        </p>
+
+                                        <p class="mb-2">
+                                            <strong>Date & Time:</strong>
+                                            {{ show.show_time.strftime('%d %b %Y, %I:%M %p') }}
+                                        </p>
+
+                                        <p class="mb-0">
+                                            <strong>Ticket Price:</strong>
+                                            <span style="color:#a78bfa; font-weight:700;">
+                                                ₹{{ show.price }}
+                                            </span>
+                                        </p>
+                                        
+                                        <a href="{{ url_for('movies.seat_selection', show_id=show.show_id) }}"
+                                        class="btn btn-primary btn-sm mt-3 w-100">
+                                            Select Seats →
+                                        </a>
+
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="meta-item">
+                            No shows are currently available for this movie.
+                            Please check again later.
+                        </div>
+
+                    {% endif %}
+
+                </div>
 
                 <!-- Actions -->
-                <div class="detail-actions">
+                
+                    <div class="detail-actions">
 
-                    <a href="{{ url_for('movies.movie_list') }}"
-                       class="btn btn-outline-light">
-                        ← Back to Movies
-                    </a>
+                        <a href="{{ url_for('movies.movie_list') }}"
+                        class="btn btn-outline-light">
+                            ← Back to Movies
+                        </a>
+
+                        <button type="button"
+                                class="btn btn-primary"
+                                disabled
+                                title="Booking feature is coming soon">
+                            🎟️ Book Tickets — Coming Soon
+                        </button>
+
+                    </div>
+
 
                 </div>
 
