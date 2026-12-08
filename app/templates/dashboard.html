@@ -1,29 +1,267 @@
 
 {% extends "base.html" %}
 
-{% block title %}Dashboard{% endblock %}
+{% block title %}My Dashboard | CineBook{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-header {
+        margin-bottom: 30px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 30px;
+        font-weight: 800;
+    }
+
+    .dashboard-card {
+        background: #141827;
+        border: 1px solid #272b3b;
+        border-radius: 16px;
+        padding: 24px;
+        height: 100%;
+        transition: transform 0.25s, border-color 0.25s;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-4px);
+        border-color: #8b5cf6;
+    }
+
+    .profile-icon {
+        width: 65px;
+        height: 65px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(139,92,246,0.15);
+        border-radius: 18px;
+        font-size: 30px;
+        margin-bottom: 20px;
+    }
+
+    .welcome-text {
+        color: #a78bfa;
+    }
+
+    .info-label {
+        color: #9ca3af;
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        color: white;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .dashboard-section-title {
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    .action-card {
+        background: #101321;
+        border: 1px solid #272b3b;
+        border-radius: 12px;
+        padding: 22px;
+        height: 100%;
+    }
+
+    .action-icon {
+        font-size: 28px;
+        margin-bottom: 12px;
+    }
+
+    .action-card h5 {
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .action-card p {
+        color: #9ca3af;
+        font-size: 13px;
+    }
+
+    .dashboard-btn {
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+    .account-badge {
+        display: inline-block;
+        background: rgba(139,92,246,0.15);
+        color: #c4b5fd;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: capitalize;
+    }
+
+    .empty-bookings {
+        background: #101321;
+        border: 1px dashed #3b4055;
+        border-radius: 12px;
+        padding: 30px 20px;
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
 
 {% block content %}
 
-<div class="card shadow-sm">
-    <div class="card-body p-4">
+<!-- Dashboard Heading -->
+<div class="dashboard-header">
 
-        <h2>Welcome, {{ current_user.name }}!</h2>
+    <h1>
+        Welcome back,
+        <span class="welcome-text">{{ current_user.name }}</span>!
+    </h1>
 
-        <p>Email: {{ current_user.email }}</p>
-        <p>Account type: {{ current_user.role }}</p>
+    <p class="text-muted">
+        Manage your CineBook account and movie experience.
+    </p>
 
-        <hr>
+</div>
 
-        <h4>Cinebook Dashboard</h4>
-        <p>Your account is ready. Movie browsing and booking will be added in upcoming phases.</p>
 
-        <form method="POST" action="{{ url_for('auth.logout') }}">
-            {{ logout_form.hidden_tag() }}
-            {{ logout_form.submit(class="btn btn-danger") }}
-        </form>
+<!-- Account Information -->
+<div class="row g-4 mb-4">
+
+    <div class="col-lg-5">
+
+        <div class="dashboard-card">
+
+            <div class="profile-icon">
+                👤
+            </div>
+
+            <h4 class="fw-bold mb-1">
+                {{ current_user.name }}
+            </h4>
+
+            <p class="text-muted mb-3">
+                CineBook Member
+            </p>
+
+            <span class="account-badge">
+                {{ current_user.role }}
+            </span>
+
+            <hr style="border-color:#303447;">
+
+            <div class="mb-3">
+                <div class="info-label">EMAIL ADDRESS</div>
+                <div class="info-value">
+                    {{ current_user.email }}
+                </div>
+            </div>
+
+            <div>
+                <div class="info-label">ACCOUNT TYPE</div>
+                <div class="info-value">
+                    {{ current_user.role }}
+                </div>
+            </div>
+
+        </div>
 
     </div>
+
+
+    <div class="col-lg-7">
+
+        <div class="dashboard-card">
+
+            <h4 class="fw-bold mb-2">
+                Your Movie Experience
+            </h4>
+
+            <p class="text-muted mb-4">
+                Find your next favourite movie and enjoy the big screen.
+            </p>
+
+            <div class="action-card">
+
+                <div class="action-icon">🎬</div>
+
+                <h5>Explore Movies</h5>
+
+                <p>
+                    Browse available movies, discover details
+                    and find your next cinema experience.
+                </p>
+
+                <a href="{{ url_for('movies.movie_list') }}"
+                   class="btn btn-primary dashboard-btn">
+                    Browse Movies →
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Booking History Section -->
+<div class="dashboard-card mb-4">
+
+    <h4 class="dashboard-section-title">
+        My Bookings
+    </h4>
+
+    <div class="empty-bookings">
+
+        <div style="font-size:35px;">🎟️</div>
+
+        <h5 class="fw-bold mt-3">
+            Your Bookings Will Appear Here
+        </h5>
+
+        <p class="text-muted mb-3">
+            Once you book movie tickets, you can view your
+            booking details and ticket history here.
+        </p>
+
+        <a href="{{ url_for('movies.movie_list') }}"
+           class="btn btn-outline-primary dashboard-btn">
+            Explore Movies
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- Account Actions -->
+<div class="d-flex flex-wrap justify-content-between
+            align-items-center gap-3 mb-3">
+
+    <div>
+        <h5 class="fw-bold mb-1">Account Settings</h5>
+        <p class="text-muted small mb-0">
+            Manage your account securely.
+        </p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+
+        {{ logout_form.hidden_tag() }}
+
+        {{ logout_form.submit(
+            class="btn btn-outline-danger dashboard-btn",
+            value="Logout"
+        ) }}
+
+    </form>
+
 </div>
 
 {% endblock %}

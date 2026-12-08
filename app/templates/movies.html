@@ -1,88 +1,283 @@
 
 {% extends "base.html" %}
 
-{% block title %}Movies{% endblock %}
+{% block title %}Explore Movies | CineBook{% endblock %}
+
+{% block extra_css %}
+<style>
+    .movies-header {
+        margin-bottom: 30px;
+    }
+
+    .movies-header h1 {
+        font-size: 32px;
+        font-weight: 800;
+        letter-spacing: -1px;
+    }
+
+    .movies-header p {
+        color: #9ca3af;
+    }
+
+    .filter-box {
+        background: #141827;
+        border: 1px solid #272b3b;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 35px;
+    }
+
+    .filter-box label {
+        color: #cbd5e1;
+        font-size: 13px;
+        margin-bottom: 7px;
+        font-weight: 600;
+    }
+
+    .movie-card {
+        background: #141827;
+        border: 1px solid #272b3b;
+        border-radius: 14px;
+        overflow: hidden;
+        height: 100%;
+        transition: transform 0.3s, border-color 0.3s;
+    }
+
+    .movie-card:hover {
+        transform: translateY(-7px);
+        border-color: #8b5cf6;
+    }
+
+    .movie-poster {
+        height: 350px;
+        width: 100%;
+        overflow: hidden;
+        background: #1b2030;
+        position: relative;
+    }
+
+    .movie-poster-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.4s ease;
+    }
+
+    .movie-card:hover .movie-poster-img {
+        transform: scale(1.05);
+    }
+
+    .poster-placeholder {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #aab0c0;
+        font-size: 18px;
+    }
+
+    .poster-placeholder span {
+        font-size: 45px;
+    }
+
+    .rating-badge {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: #171329;
+        color: #fbbf24;
+        padding: 6px 10px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .movie-info {
+        padding: 18px;
+    }
+
+    .movie-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 8px;
+    }
+
+    .genre-badge {
+        display: inline-block;
+        background: rgba(139,92,246,0.15);
+        color: #c4b5fd;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        margin-bottom: 15px;
+    }
+
+    .movie-meta {
+        color: #9ca3af;
+        font-size: 13px;
+        margin-bottom: 7px;
+    }
+
+    .movie-btn {
+        margin-top: 15px;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+    .empty-state {
+        background: #141827;
+        border: 1px solid #272b3b;
+        border-radius: 15px;
+        padding: 50px 20px;
+        text-align: center;
+    }
+
+    .empty-state h4 {
+        color: white;
+        font-weight: 700;
+    }
+
+    @media (max-width: 576px) {
+        .movies-header h1 {
+            font-size: 26px;
+        }
+
+        .movie-poster {
+            height: 300px;
+        }
+    }
+</style>
+{% endblock %}
+
 
 {% block content %}
 
-<h2 class="mb-4">Explore Movies</h2>
+<div class="movies-header">
+    <h1>Explore <span style="color:#8b5cf6;">Movies</span></h1>
+    <p>Discover your next favourite movie and book your experience.</p>
+</div>
 
-<form method="GET" class="row g-2 mb-4">
+<!-- Search and Filters -->
+<form method="GET" class="filter-box">
+    <div class="row g-3 align-items-end">
 
-    <div class="col-md-5">
-        <input
-            type="text"
-            name="search"
-            class="form-control"
-            placeholder="Search movie..."
-            value="{{ search }}"
-        >
+        <div class="col-md-5">
+            <label for="movieSearch">Search Movies</label>
+            <input
+                type="text"
+                id="movieSearch"
+                name="search"
+                class="form-control"
+                placeholder="Search by movie name..."
+                value="{{ search }}"
+            >
+        </div>
+
+        <div class="col-md-3">
+            <label for="genreFilter">Genre</label>
+            <select name="genre" id="genreFilter" class="form-select">
+                <option value="">All Genres</option>
+                {% for item in genres %}
+                    <option value="{{ item }}"
+                        {% if selected_genre == item %}selected{% endif %}>
+                        {{ item }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label for="languageFilter">Language</label>
+            <select name="language" id="languageFilter" class="form-select">
+                <option value="">All Languages</option>
+                {% for item in languages %}
+                    <option value="{{ item }}"
+                        {% if selected_language == item %}selected{% endif %}>
+                        {{ item }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-primary w-100">
+                Go
+            </button>
+        </div>
+
     </div>
-
-    <div class="col-md-3">
-        <select name="genre" class="form-select">
-            <option value="">All Genres</option>
-
-            {% for item in genres %}
-                <option value="{{ item }}"
-                    {% if selected_genre == item %}selected{% endif %}>
-                    {{ item }}
-                </option>
-            {% endfor %}
-        </select>
-    </div>
-
-    <div class="col-md-3">
-        <select name="language" class="form-select">
-            <option value="">All Languages</option>
-
-            {% for item in languages %}
-                <option value="{{ item }}"
-                    {% if selected_language == item %}selected{% endif %}>
-                    {{ item }}
-                </option>
-            {% endfor %}
-        </select>
-    </div>
-
-    <div class="col-md-1">
-        <button class="btn btn-primary w-100">Go</button>
-    </div>
-
 </form>
+
+<!-- Movie Listing -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Available Movies</h4>
+    <span class="text-muted small">
+        {{ movies|length }} movies found
+    </span>
+</div>
 
 <div class="row g-4">
 
     {% for movie in movies %}
 
-        <div class="col-md-4 col-lg-3">
+        <div class="col-sm-6 col-lg-4 col-xl-3">
 
-            <div class="card h-100 shadow-sm">
+            <div class="movie-card">
 
-                <div class="card-body">
+                <!-- Movie Poster -->
+                <div class="movie-poster">
 
-                    <h5 class="card-title">{{ movie.title }}</h5>
+                    {% if movie.poster_url %}
+                        <img
+                            src="{{ movie.poster_url }}"
+                            alt="{{ movie.title }} poster"
+                            class="movie-poster-img"
+                            loading="lazy"
+                        >
+                    {% else %}
+                        <div class="poster-placeholder">
+                            <span>🎬</span>
+                            <p>Poster unavailable</p>
+                        </div>
+                    {% endif %}
 
-                    <p class="text-muted mb-1">
+                    {% if movie.rating %}
+                        <div class="rating-badge">
+                            ★ {{ movie.rating }}/10
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                <!-- Movie Details -->
+                <div class="movie-info">
+
+                    <h5 class="movie-title">
+                        {{ movie.title }}
+                    </h5>
+
+                    <div class="genre-badge">
                         {{ movie.genre or "Genre not specified" }}
+                    </div>
+
+                    <p class="movie-meta">
+                        <strong>Language:</strong>
+                        {{ movie.language or "N/A" }}
                     </p>
 
-                    <p class="mb-1">
-                        Language: {{ movie.language or "N/A" }}
-                    </p>
-
-                    <p class="mb-1">
-                        Duration: {{ movie.duration_minutes }} minutes
-                    </p>
-
-                    <p class="mb-3">
-                        Rating: {{ movie.rating or "Not rated" }}/10
+                    <p class="movie-meta">
+                        <strong>Duration:</strong>
+                        {{ movie.duration_minutes or "N/A" }}
+                        {% if movie.duration_minutes %}minutes{% endif %}
                     </p>
 
                     <a
                         href="{{ url_for('movies.movie_detail', movie_id=movie.movie_id) }}"
-                        class="btn btn-outline-primary w-100">
-                        View Details
+                        class="btn btn-primary w-100 movie-btn">
+                        View Details →
                     </a>
 
                 </div>
@@ -94,8 +289,16 @@
     {% else %}
 
         <div class="col-12">
-            <div class="alert alert-info">
-                No movies found.
+            <div class="empty-state">
+                <div style="font-size:45px;">🎬</div>
+                <h4 class="mt-3">No Movies Found</h4>
+                <p class="text-muted">
+                    Try changing your search or filter options.
+                </p>
+                <a href="{{ url_for('movies.movie_list') }}"
+                   class="btn btn-primary mt-2">
+                    Explore All Movies
+                </a>
             </div>
         </div>
 

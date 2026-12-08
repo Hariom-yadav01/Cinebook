@@ -37,6 +37,7 @@ class Movie(db.Model):
     duration_minutes = db.Column(db.Integer, nullable=False)
     release_date = db.Column(db.Date)
     description = db.Column(db.Text)
+    poster_url = db.Column(db.String(500))
     rating = db.Column(db.Numeric(3, 1))
 
     __table_args__ = (
