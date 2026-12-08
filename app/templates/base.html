@@ -4,41 +4,223 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Cinebook{% endblock %}</title>
+
+    <title>{% block title %}CineBook | Book Your Movie Tickets{% endblock %}</title>
+
+    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-main: #090b14;
+            --bg-card: #141827;
+            --bg-navbar: #101321;
+            --primary: #8b5cf6;
+            --primary-hover: #7c3aed;
+            --text-main: #f5f5f7;
+            --text-muted: #9ca3af;
+            --border-color: #272b3b;
+        }
+
+        body {
+            background: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: var(--bg-navbar);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 0;
+        }
+
+        .navbar-brand {
+            font-size: 25px;
+            font-weight: 800;
+            color: white !important;
+            letter-spacing: -1px;
+        }
+
+        .brand-highlight {
+            color: var(--primary);
+        }
+
+        .nav-link {
+            color: #d1d5db !important;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover {
+            color: white !important;
+        }
+
+        .navbar-toggler {
+            border-color: #555;
+        }
+
+        .navbar-toggler:focus {
+            box-shadow: none;
+        }
+
+        /* Main content */
+        .main-container {
+            min-height: 75vh;
+            padding-top: 35px;
+            padding-bottom: 50px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+        }
+
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            border-color: var(--primary-hover);
+        }
+
+        /* Forms */
+        .form-control,
+        .form-select {
+            background: #101321;
+            color: white;
+            border: 1px solid var(--border-color);
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background: #101321;
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.2rem rgba(139, 92, 246, 0.2);
+        }
+
+        .form-control::placeholder {
+            color: #858b9b;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-navbar);
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 22px 0;
+            text-align: center;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        @media (max-width: 768px) {
+            .navbar-brand {
+                font-size: 22px;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
 </head>
-<body class="bg-light">
 
-<nav class="navbar navbar-dark bg-dark px-4">
-    <a class="navbar-brand" href="/">Cinebook</a>
+<body>
 
-<div class="d-flex gap-3">
-    <a class="nav-link text-white"
-       href="{{ url_for('movies.movie_list') }}">
-        Movies
-    </a>
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
 
-    <a class="nav-link text-white"
-       href="{{ url_for('dashboard') }}">
-        Dashboard
-    </a>
-</div>
+        <a class="navbar-brand" href="/">
+            Cine<span class="brand-highlight">Book</span>
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarContent"
+                aria-controls="navbarContent"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarContent">
+
+            <div class="navbar-nav ms-auto gap-lg-3">
+
+                <a class="nav-link"
+                   href="{{ url_for('movies.movie_list') }}">
+                    Movies
+                </a>
+
+                <a class="nav-link"
+                   href="{{ url_for('dashboard') }}">
+                    Dashboard
+                </a>
+
+            </div>
+        </div>
+
+    </div>
 </nav>
 
-<div class="container mt-4">
+<!-- Main Content -->
+<main class="container main-container">
 
+    <!-- Flash Messages -->
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
-            <div class="alert alert-{{ category }}">
+            <div class="alert alert-{{ category }} alert-dismissible fade show"
+                 role="alert">
                 {{ message }}
+
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close"></button>
             </div>
         {% endfor %}
     {% endwith %}
 
     {% block content %}{% endblock %}
 
-</div>
+</main>
+
+<!-- Footer -->
+<footer>
+    <div class="container">
+        <p class="mb-1">
+            © 2026 <strong>CineBook</strong>. All rights reserved.
+        </p>
+        <small>Your Movies. Your Seats. Your Experience.</small>
+    </div>
+</footer>
+
+<!-- Bootstrap JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+{% block scripts %}{% endblock %}
 
 </body>
 </html>
