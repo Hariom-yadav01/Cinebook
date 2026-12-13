@@ -1,14 +1,18 @@
 from flask_login import UserMixin
 from datetime import datetime
+
+from app.extensions import db
+
 from sqlalchemy import (
     CheckConstraint,
     ForeignKey,
     ForeignKeyConstraint,
     UniqueConstraint,
     Index,
+    and_,
 )
-from app.extensions import db
 
+from sqlalchemy.orm import foreign
 
 # 1. USERS
 class User(UserMixin, db.Model):
@@ -83,6 +87,7 @@ class Screen(db.Model):
 
 
 # 5. SEATS
+
 class Seat(db.Model):
     __tablename__ = "seats"
 
@@ -101,10 +106,14 @@ class Seat(db.Model):
     )
 
     screen = db.relationship("Screen", back_populates="seats")
+
     booking_seats = db.relationship(
         "BookingSeat",
         back_populates="seat",
-        foreign_keys="[BookingSeat.seat_id, BookingSeat.screen_id]"
+        primaryjoin=lambda: and_(
+            Seat.seat_id == foreign(BookingSeat.seat_id),
+            Seat.screen_id == BookingSeat.screen_id
+        )
     )
 
 
@@ -142,11 +151,16 @@ class Show(db.Model):
         foreign_keys="[Booking.show_id]"
     )
 
+   
     booking_seats = db.relationship(
         "BookingSeat",
         back_populates="show",
-        foreign_keys="[BookingSeat.show_id, BookingSeat.screen_id]"
+        primaryjoin=lambda: and_(
+            Show.show_id == foreign(BookingSeat.show_id),
+            Show.screen_id == BookingSeat.screen_id
+        )
     )
+
 
 
 # 7. BOOKINGS
@@ -181,10 +195,14 @@ class Booking(db.Model):
         foreign_keys=[show_id]
     )
 
+    
     booking_seats = db.relationship(
         "BookingSeat",
         back_populates="booking",
-        foreign_keys="[BookingSeat.booking_id, BookingSeat.show_id]"
+        primaryjoin=lambda: and_(
+            Booking.booking_id == foreign(BookingSeat.booking_id),
+            Booking.show_id == BookingSeat.show_id
+        )
     )
 
     payments = db.relationship("Payment", back_populates="booking")
@@ -217,22 +235,20 @@ class BookingSeat(db.Model):
         Index("idx_booking_seats_show_id", "show_id"),
     )
 
+    
     booking = db.relationship(
         "Booking",
-        back_populates="booking_seats",
-        foreign_keys=[booking_id, show_id]
+        back_populates="booking_seats"
     )
 
     show = db.relationship(
         "Show",
-        back_populates="booking_seats",
-        foreign_keys=[show_id, screen_id]
+        back_populates="booking_seats"
     )
 
     seat = db.relationship(
         "Seat",
-        back_populates="booking_seats",
-        foreign_keys=[seat_id, screen_id]
+        back_populates="booking_seats"
     )
 
 
