@@ -238,18 +238,28 @@ class BookingSeat(db.Model):
     
     booking = db.relationship(
         "Booking",
-        back_populates="booking_seats"
+        back_populates="booking_seats",
+        foreign_keys=lambda: [
+            BookingSeat.booking_id
+        ]
     )
 
     show = db.relationship(
         "Show",
-        back_populates="booking_seats"
+        back_populates="booking_seats",
+        foreign_keys=lambda: [
+            BookingSeat.show_id
+        ]
     )
 
     seat = db.relationship(
         "Seat",
-        back_populates="booking_seats"
+        back_populates="booking_seats",
+        foreign_keys=lambda: [
+            BookingSeat.seat_id
+        ]
     )
+
 
 
 # 9. PAYMENTS
