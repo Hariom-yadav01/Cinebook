@@ -52,7 +52,14 @@ class Movie(db.Model):
 
     shows = db.relationship("Show", back_populates="movie")
 
-
+    poster_url = db.Column(db.String(500))
+    rating = db.Column(db.Numeric(3, 1))
+    is_active = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=True,
+        server_default=db.true()
+    )
 # 3. THEATRES
 class Theatre(db.Model):
     __tablename__ = "theatres"
@@ -291,3 +298,4 @@ class Payment(db.Model):
     )
 
     booking = db.relationship("Booking", back_populates="payments")
+

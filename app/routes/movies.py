@@ -21,7 +21,7 @@ def movie_list():
     selected_genre = request.args.get("genre", "").strip()
     selected_language = request.args.get("language", "").strip()
 
-    query = Movie.query
+    query = Movie.query.filter(Movie.is_active.is_(True))
 
     if search:
         query = query.filter(Movie.title.ilike(f"%{search}%"))
@@ -35,18 +35,24 @@ def movie_list():
     movies = query.order_by(Movie.title.asc()).all()
 
     genres = [
-        row[0] for row in
-        Movie.query.with_entities(Movie.genre)
-        .filter(Movie.genre.isnot(None))
-        .distinct()
-        .order_by(Movie.genre)
-        .all()
+    row[0] for row in
+    Movie.query.with_entities(Movie.genre)
+    .filter(
+        Movie.genre.isnot(None),
+        Movie.is_active.is_(True)
+    )
+    .distinct()
+    .order_by(Movie.genre)
+    .all()
     ]
 
     languages = [
         row[0] for row in
         Movie.query.with_entities(Movie.language)
-        .filter(Movie.language.isnot(None))
+        .filter(
+            Movie.language.isnot(None),
+            Movie.is_active.is_(True)
+        )
         .distinct()
         .order_by(Movie.language)
         .all()
