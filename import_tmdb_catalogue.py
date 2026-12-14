@@ -183,8 +183,6 @@ def main():
             print("\nImport failed. Database transaction rolled back.")
             raise
 
-    finally:
-            db.session.remove()
 
 
 if __name__ == "__main__":
