@@ -1,3 +1,4 @@
+from sqlalchemy import text
 from flask import (
     Blueprint, render_template, request,
     redirect, url_for, flash
@@ -14,38 +15,69 @@ from app.models import (
 movies_bp = Blueprint("movies", __name__, url_prefix="/movies")
 
 
+
 @movies_bp.route("/")
 def movie_list():
 
     search = request.args.get("search", "").strip()
     selected_genre = request.args.get("genre", "").strip()
     selected_language = request.args.get("language", "").strip()
+    selected_category = request.args.get("category", "").strip()
 
     query = Movie.query.filter(Movie.is_active.is_(True))
 
+    # Search by movie title
     if search:
         query = query.filter(Movie.title.ilike(f"%{search}%"))
 
+    # Filter by genre
     if selected_genre:
         query = query.filter(Movie.genre == selected_genre)
 
+    # Filter by language
     if selected_language:
         query = query.filter(Movie.language == selected_language)
 
+    # Filter by catalogue category
+    categories = {
+        "POPULAR_HINDI": "Popular Hindi",
+        "POPULAR_REGIONAL": "Popular Regional",
+        "POPULAR_INTERNATIONAL": "Popular International",
+        "NOW_PLAYING": "Now Playing",
+        "UPCOMING": "Upcoming",
+    }
+
+    if selected_category in categories:
+        category_movie_ids = db.session.execute(
+            text("""
+                SELECT movie_id
+                FROM movie_categories
+                WHERE category = :category
+            """),
+            {"category": selected_category}
+        ).scalars().all()
+
+        query = query.filter(Movie.movie_id.in_(category_movie_ids))
+
+    else:
+        selected_category = ""
+
     movies = query.order_by(Movie.title.asc()).all()
 
+    # Available genres
     genres = [
-    row[0] for row in
-    Movie.query.with_entities(Movie.genre)
-    .filter(
-        Movie.genre.isnot(None),
-        Movie.is_active.is_(True)
-    )
-    .distinct()
-    .order_by(Movie.genre)
-    .all()
+        row[0] for row in
+        Movie.query.with_entities(Movie.genre)
+        .filter(
+            Movie.genre.isnot(None),
+            Movie.is_active.is_(True)
+        )
+        .distinct()
+        .order_by(Movie.genre)
+        .all()
     ]
 
+    # Available languages
     languages = [
         row[0] for row in
         Movie.query.with_entities(Movie.language)
@@ -65,8 +97,11 @@ def movie_list():
         languages=languages,
         search=search,
         selected_genre=selected_genre,
-        selected_language=selected_language
+        selected_language=selected_language,
+        selected_category=selected_category,
+        categories=categories
     )
+
 
 
 @movies_bp.route("/<int:movie_id>")
