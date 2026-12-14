@@ -1,0 +1,191 @@
+import os
+import json
+from pathlib import Path
+
+from sqlalchemy import text, bindparam
+from app import create_app
+from app.extensions import db
+
+
+CATALOGUE_FILE = Path("data/tmdb_catalogue.json")
+EXPECTED_DATABASE = "movie_reservation_db_khiy"
+EXPECTED_HOSTS = {"localhost", "127.0.0.1", "::1"}
+
+
+def main():
+    if not CATALOGUE_FILE.exists():
+        raise FileNotFoundError(f"Catalogue not found: {CATALOGUE_FILE}")
+
+    with CATALOGUE_FILE.open(encoding="utf-8") as file:
+        movies = json.load(file)
+
+    if not movies:
+        raise ValueError("Catalogue is empty.")
+
+    ids = [movie["tmdb_id"] for movie in movies]
+
+    if len(ids) != len(set(ids)):
+        raise ValueError("Duplicate TMDB IDs found. Import cancelled.")
+
+    app = create_app()
+
+    with app.app_context():
+        database_url = db.engine.url
+
+        # Safety check: this script must only run against local PostgreSQL.
+        if os.getenv("CINEBOOK_ALLOW_RENDER_IMPORT") != "YES":
+            raise RuntimeError(
+                "Render import not explicitly authorized. Import cancelled."
+        )
+
+        if database_url.database != EXPECTED_DATABASE:
+            raise RuntimeError(
+                f"Wrong database: {database_url.database}. "
+                "Expected Render database. Import cancelled."
+            )
+
+        if not database_url.host or database_url.host in {
+            "localhost", "127.0.0.1", "::1"
+        }:
+            raise RuntimeError("Not a remote Render database. Import cancelled.")
+
+    print("Render database safety checks passed.")
+    print(f"Connected database: {database_url.database}")
+    
+    try:
+            # Check every ID before inserting anything.
+            id_query = text(
+                "SELECT movie_id FROM movies WHERE movie_id IN :ids"
+            ).bindparams(bindparam("ids", expanding=True))
+
+            existing_ids = db.session.execute(
+                id_query, {"ids": ids}
+            ).scalars().all()
+
+            if existing_ids:
+                raise RuntimeError(
+                    f"These IDs already exist: {existing_ids[:10]}. "
+                    "Import cancelled to avoid overwriting existing movies."
+                )
+
+            # Create a separate category table.
+            db.session.execute(text("""
+                CREATE TABLE IF NOT EXISTS movie_categories (
+                    movie_id BIGINT NOT NULL
+                        REFERENCES movies(movie_id) ON DELETE CASCADE,
+                    category VARCHAR(50) NOT NULL,
+                    PRIMARY KEY (movie_id, category)
+                )
+            """))
+
+            # Insert new movie records.
+            insert_movie = text("""
+                INSERT INTO movies (
+                    movie_id,
+                    title,
+                    genre,
+                    language,
+                    duration_minutes,
+                    release_date,
+                    description,
+                    poster_url,
+                    rating,
+                    is_active
+                )
+                VALUES (
+                    :movie_id,
+                    :title,
+                    :genre,
+                    :language,
+                    :duration_minutes,
+                    :release_date,
+                    :description,
+                    :poster_url,
+                    :rating,
+                    TRUE
+                )
+            """)
+
+            movie_rows = [
+                {
+                    "movie_id": movie["tmdb_id"],
+                    "title": movie["title"],
+                    "genre": movie.get("genre"),
+                    "language": movie.get("language"),
+                    "duration_minutes": movie["duration_minutes"],
+                    "release_date": movie.get("release_date") or None,
+                    "description": movie.get("description"),
+                    "poster_url": movie.get("poster_url"),
+                    "rating": movie.get("rating"),
+                }
+                for movie in movies
+            ]
+
+            db.session.execute(insert_movie, movie_rows)
+
+            # Insert movie categories.
+            category_rows = [
+                {
+                    "movie_id": movie["tmdb_id"],
+                    "category": category,
+                }
+                for movie in movies
+                for category in movie.get("categories", [])
+            ]
+
+            if category_rows:
+                db.session.execute(
+                    text("""
+                        INSERT INTO movie_categories (movie_id, category)
+                        VALUES (:movie_id, :category)
+                        ON CONFLICT DO NOTHING
+                    """),
+                    category_rows,
+                )
+
+            # Verify all new movies were inserted.
+            inserted_count = db.session.execute(
+                id_query, {"ids": ids}
+            ).scalars().all()
+
+            if len(inserted_count) != len(movies):
+                raise RuntimeError(
+                    "Inserted movie count does not match catalogue count."
+                )
+
+            # Activate the new catalogue and deactivate old movies.
+            deactivate_old = text(
+                "UPDATE movies SET is_active = FALSE "
+                "WHERE movie_id NOT IN :ids"
+            ).bindparams(bindparam("ids", expanding=True))
+
+            db.session.execute(deactivate_old, {"ids": ids})
+
+            db.session.execute(
+                text("""
+                    UPDATE movies
+                    SET is_active = TRUE
+                    WHERE movie_id IN :ids
+                """).bindparams(bindparam("ids", expanding=True)),
+                {"ids": ids},
+            )
+
+            db.session.commit()
+
+            print("\nCatalogue import completed successfully.")
+            print(f"Movies imported: {len(movies)}")
+            print(f"Category links created: {len(category_rows)}")
+            print("Old movies: inactive (records preserved).")
+            print("New movies: active.")
+
+    except Exception:
+            db.session.rollback()
+            print("\nImport failed. Database transaction rolled back.")
+            raise
+
+    finally:
+            db.session.remove()
+
+
+if __name__ == "__main__":
+    main()
