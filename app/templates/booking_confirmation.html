@@ -3,83 +3,157 @@
 
 {% block title %}Booking Confirmation | CineBook{% endblock %}
 
+{% block extra_css %}
+<style>
+    .confirmation-section {
+        padding: 45px 15px;
+    }
+
+    .confirmation-card {
+        max-width: 550px;
+        margin: 0 auto;
+        padding: 28px;
+        background: #201D17;
+        border: 1px solid #393226;
+        border-radius: 7px;
+        color: #F5F0E6;
+    }
+
+    .confirmation-title {
+        color: #B5AA96;
+        font-size: 25px;
+        font-weight: 650;
+    }
+
+    .confirmation-subtitle {
+        color: #B5AA96;
+        font-size: 14px;
+    }
+
+    .booking-heading {
+        font-size: 19px;
+        font-weight: 600;
+        margin-bottom: 22px;
+    }
+
+    .booking-detail {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 15px;
+        font-size: 14px;
+    }
+
+    .booking-detail strong {
+        color: #B5AA96;
+    }
+
+    .booking-detail span {
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .booking-total {
+        color: #E7C77A;
+        font-size: 22px;
+        font-weight: 650;
+    }
+
+    .booking-status {
+        color: #E7C77A;
+    }
+
+    @media (max-width: 576px) {
+        .confirmation-card {
+            padding: 22px 18px;
+        }
+    }
+</style>
+{% endblock %}
+
+
 {% block content %}
 
-<div class="container py-5">
+<div class="confirmation-section">
+
     <div class="text-center mb-4">
 
-        <div style="font-size:65px;">🎉</div>
-
-        <h2 class="text-white fw-bold mt-3">
-            Booking Created Successfully!
+        <h2 class="confirmation-title">
+            Booking Confirmed
         </h2>
 
-        <p class="text-muted">
-            Your booking has been saved in CineBook.
+        <p class="confirmation-subtitle">
+            Your booking has been saved successfully.
         </p>
 
     </div>
 
-    <div class="card mx-auto"
-         style="max-width:550px; background:#141827;
-                border:1px solid #272b3b; color:white;">
 
-        <div class="card-body p-4">
+    <div class="confirmation-card">
 
-            <h4 class="fw-bold mb-4">Booking Details</h4>
+        <h4 class="booking-heading">
+            Booking Details
+        </h4>
 
-            <p>
-                <strong>Booking ID:</strong>
-                {{ booking.booking_id }}
-            </p>
+        <div class="booking-detail">
+            <strong>Booking ID</strong>
+            <span>{{ booking.booking_id }}</span>
+        </div>
 
-            <p>
-                <strong>Movie:</strong>
-                {{ booking.show.movie.title }}
-            </p>
+        <div class="booking-detail">
+            <strong>Movie</strong>
+            <span>{{ booking.show.movie.title }}</span>
+        </div>
 
-            <p>
-                <strong>Theatre:</strong>
-                {{ booking.show.screen.theatre.name }}
-            </p>
+        <div class="booking-detail">
+            <strong>Theatre</strong>
+            <span>{{ booking.show.screen.theatre.name }}</span>
+        </div>
 
-            <p>
-                <strong>Screen:</strong>
-                {{ booking.show.screen.screen_name }}
-            </p>
+        <div class="booking-detail">
+            <strong>Screen</strong>
+            <span>{{ booking.show.screen.screen_name }}</span>
+        </div>
 
-            <p>
-                <strong>Show Time:</strong>
+        <div class="booking-detail">
+            <strong>Show Time</strong>
+            <span>
                 {{ booking.show.show_time.strftime('%d %b %Y, %I:%M %p') }}
-            </p>
+            </span>
+        </div>
 
-            <p>
-                <strong>Seats:</strong>
+        <div class="booking-detail">
+            <strong>Seats</strong>
+            <span>
                 {% for item in booking.booking_seats %}
                     {{ item.seat.seat_number }}{% if not loop.last %}, {% endif %}
                 {% endfor %}
-            </p>
-
-            <hr style="border-color:#3b4255;">
-
-            <h4 style="color:#a78bfa;">
-                Total: ₹{{ booking.total_amount }}
-            </h4>
-
-            <p class="mt-3">
-                <strong>Status:</strong>
-                <span class="badge bg-warning text-dark">
-                    {{ booking.status }}
-                </span>
-            </p>
-
-            <a href="{{ url_for('dashboard') }}"
-               class="btn btn-primary w-100 mt-3">
-                Go to Dashboard
-            </a>
-
+            </span>
         </div>
+
+        <hr style="border-color: #393226;">
+
+        <div class="d-flex justify-content-between align-items-center">
+            <strong>Total Amount</strong>
+            <span class="booking-total">
+                ₹{{ booking.total_amount }}
+            </span>
+        </div>
+
+        <div class="mt-3">
+            <strong>Status:</strong>
+            <span class="booking-status">
+                {{ booking.status }}
+            </span>
+        </div>
+
+        <a href="{{ url_for('dashboard') }}"
+           class="btn btn-primary w-100 mt-4">
+            Go to Dashboard
+        </a>
+
     </div>
+
 </div>
 
 {% endblock %}

@@ -6,120 +6,173 @@
 {% block extra_css %}
 <style>
     .detail-wrapper {
-        background: #141827;
-        border: 1px solid #272b3b;
-        border-radius: 18px;
+        background: #201D17;
+        border: 1px solid #393226;
+        border-radius: 8px;
         overflow: hidden;
-        margin-bottom: 30px;
+        margin-bottom: 28px;
     }
 
     .detail-poster {
         width: 100%;
         height: 100%;
-        min-height: 480px;
+        min-height: 450px;
         object-fit: cover;
         display: block;
     }
 
     .poster-placeholder {
-        min-height: 480px;
+        min-height: 450px;
         height: 100%;
-        background: linear-gradient(135deg, #252b46, #171329);
+        background: #29251D;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        color: #aab0c0;
-        font-size: 20px;
+        color: #B5AA96;
+        font-size: 14px;
     }
 
     .poster-placeholder span {
-        font-size: 65px;
+        font-size: 40px;
+        margin-bottom: 8px;
     }
 
     .detail-content {
-        padding: 35px;
+        padding: 28px;
     }
 
     .detail-title {
-        color: #fff;
-        font-size: 36px;
-        font-weight: 800;
-        letter-spacing: -1px;
-        margin-bottom: 15px;
+        color: #F5F0E6;
+        font-size: 29px;
+        font-weight: 650;
+        margin-bottom: 13px;
     }
 
     .detail-rating {
         display: inline-block;
-        color: #fbbf24;
-        background: rgba(251,191,36,0.12);
-        padding: 8px 14px;
-        border-radius: 8px;
-        font-weight: 700;
-        margin-bottom: 25px;
+        color: #E7C77A;
+        background: #302719;
+        border: 1px solid #594629;
+        padding: 6px 10px;
+        border-radius: 5px;
+        font-size: 13px;
+        font-weight: 650;
+        margin-bottom: 22px;
     }
 
     .detail-meta {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px;
+        gap: 10px;
         margin-bottom: 25px;
     }
 
     .meta-item {
-        background: #1d2335;
-        border: 1px solid #30364b;
-        border-radius: 10px;
-        padding: 12px 16px;
-        color: #cbd5e1;
-        font-size: 14px;
+        background: #171510;
+        border: 1px solid #393226;
+        border-radius: 6px;
+        padding: 11px 13px;
+        color: #F5F0E6;
+        font-size: 13px;
+        min-width: 110px;
     }
 
     .meta-item strong {
         display: block;
-        color: #8b5cf6;
-        font-size: 12px;
+        color: #B8954B;
+        font-size: 11px;
+        font-weight: 650;
         margin-bottom: 5px;
     }
 
     .detail-heading {
-        color: #fff;
-        font-size: 19px;
-        font-weight: 700;
+        color: #F5F0E6;
+        font-size: 18px;
+        font-weight: 650;
         margin-bottom: 12px;
     }
 
     .detail-description {
-        color: #aeb6c7;
-        line-height: 1.8;
+        color: #B5AA96;
+        line-height: 1.7;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+    .show-card {
+        height: 100%;
+        background: #171510;
+        border: 1px solid #393226;
+        border-radius: 6px;
+        padding: 16px;
+    }
+
+    .show-card h6 {
+        color: #F5F0E6;
         font-size: 15px;
+        font-weight: 650;
+        margin-bottom: 12px;
+    }
+
+    .show-info {
+        color: #B5AA96;
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .show-info strong {
+        color: #E7C77A;
+        font-weight: 600;
+    }
+
+    .ticket-price {
+        color: #E7C77A;
+        font-weight: 700;
     }
 
     .detail-actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px;
-        margin-top: 30px;
+        gap: 10px;
+        margin-top: 25px;
     }
 
     .detail-actions .btn {
-        padding: 11px 22px;
-        border-radius: 9px;
+        padding: 9px 16px;
+        border-radius: 5px;
+        font-size: 13px;
         font-weight: 600;
+    }
+
+    .no-shows {
+        background: #171510;
+        border: 1px solid #393226;
+        border-radius: 6px;
+        padding: 16px;
+        color: #B5AA96;
+        font-size: 13px;
     }
 
     @media (max-width: 767px) {
         .detail-poster {
-            min-height: 350px;
-            max-height: 450px;
+            min-height: 0;
+            height: auto;
+            max-height: 440px;
+            object-fit: contain;
+            background: #171510;
         }
 
         .detail-content {
-            padding: 24px;
+            padding: 20px;
         }
 
         .detail-title {
-            font-size: 28px;
+            font-size: 24px;
+        }
+
+        .meta-item {
+            flex: 1 1 40%;
         }
     }
 </style>
@@ -136,24 +189,30 @@
         <div class="col-md-5">
 
             {% if movie.poster_url %}
+
                 <img
                     src="{{ movie.poster_url }}"
                     alt="{{ movie.title }} poster"
                     class="detail-poster"
                     onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';"
                 >
+
                 <div class="poster-placeholder" style="display:none;">
                     <span>🎬</span>
                     <p>Poster unavailable</p>
                 </div>
+
             {% else %}
+
                 <div class="poster-placeholder">
                     <span>🎬</span>
                     <p>Poster unavailable</p>
                 </div>
+
             {% endif %}
 
         </div>
+
 
         <!-- Movie Information -->
         <div class="col-md-7">
@@ -164,13 +223,14 @@
                     {{ movie.title }}
                 </h1>
 
-                {% if movie.rating %}
+                {% if movie.rating is not none %}
                     <div class="detail-rating">
-                        ★ {{ movie.rating }}/10
+                        ★ {{ "%.1f"|format(movie.rating|float) }}/10
                     </div>
                 {% endif %}
 
-                <!-- Movie Metadata -->
+
+                <!-- Movie Details -->
                 <div class="detail-meta">
 
                     <div class="meta-item">
@@ -185,8 +245,11 @@
 
                     <div class="meta-item">
                         <strong>DURATION</strong>
-                        {{ movie.duration_minutes or "N/A" }}
-                        {% if movie.duration_minutes %}minutes{% endif %}
+                        {% if movie.duration_minutes %}
+                            {{ movie.duration_minutes }} minutes
+                        {% else %}
+                            N/A
+                        {% endif %}
                     </div>
 
                     <div class="meta-item">
@@ -196,16 +259,21 @@
 
                 </div>
 
+
                 <!-- Description -->
                 <h4 class="detail-heading">About the Movie</h4>
 
                 <p class="detail-description">
                     {{ movie.description or "Movie description is not available yet." }}
                 </p>
-                <!-- Available Shows -->
-                <div class="mt-4">
 
-                    <h4 class="detail-heading mb-3">Available Shows</h4>
+
+                <!-- Available Shows -->
+                <div>
+
+                    <h4 class="detail-heading mb-3">
+                        Available Shows
+                    </h4>
 
                     {% if shows %}
 
@@ -215,37 +283,38 @@
 
                                 <div class="col-12 col-lg-6">
 
-                                    <div class="meta-item h-100">
+                                    <div class="show-card">
 
-                                        <h6 class="text-white fw-bold mb-3">
+                                        <h6>
                                             {{ show.screen.theatre.name }}
                                         </h6>
 
-                                        <p class="mb-2">
+                                        <p class="show-info">
                                             <strong>Location:</strong>
                                             {{ show.screen.theatre.city }}
                                         </p>
 
-                                        <p class="mb-2">
+                                        <p class="show-info">
                                             <strong>Screen:</strong>
                                             {{ show.screen.screen_name }}
                                         </p>
 
-                                        <p class="mb-2">
+                                        <p class="show-info">
                                             <strong>Date & Time:</strong>
                                             {{ show.show_time.strftime('%d %b %Y, %I:%M %p') }}
                                         </p>
 
-                                        <p class="mb-0">
+                                        <p class="show-info mb-0">
                                             <strong>Ticket Price:</strong>
-                                            <span style="color:#a78bfa; font-weight:700;">
+                                            <span class="ticket-price">
                                                 ₹{{ show.price }}
                                             </span>
                                         </p>
-                                        
-                                        <a href="{{ url_for('movies.seat_selection', show_id=show.show_id) }}"
-                                        class="btn btn-primary btn-sm mt-3 w-100">
-                                            Select Seats →
+
+                                        <a
+                                            href="{{ url_for('movies.seat_selection', show_id=show.show_id) }}"
+                                            class="btn btn-primary btn-sm w-100 mt-3">
+                                            Select Seats
                                         </a>
 
                                     </div>
@@ -258,7 +327,7 @@
 
                     {% else %}
 
-                        <div class="meta-item">
+                        <div class="no-shows">
                             No shows are currently available for this movie.
                             Please check again later.
                         </div>
@@ -267,24 +336,14 @@
 
                 </div>
 
-                <!-- Actions -->
-                
-                    <div class="detail-actions">
 
-                        <a href="{{ url_for('movies.movie_list') }}"
-                        class="btn btn-outline-light">
-                            ← Back to Movies
-                        </a>
+                <!-- Page Actions -->
+                <div class="detail-actions">
 
-                        <button type="button"
-                                class="btn btn-primary"
-                                disabled
-                                title="Booking feature is coming soon">
-                            🎟️ Book Tickets — Coming Soon
-                        </button>
-
-                    </div>
-
+                    <a href="{{ url_for('movies.movie_list') }}"
+                       class="btn btn-outline-primary">
+                        Back to Movies
+                    </a>
 
                 </div>
 

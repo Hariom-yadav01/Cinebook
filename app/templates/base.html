@@ -19,14 +19,17 @@
 
     <style>
         :root {
-            --bg-main: #090b14;
-            --bg-card: #141827;
-            --bg-navbar: #101321;
-            --primary: #8b5cf6;
-            --primary-hover: #7c3aed;
-            --text-main: #f5f5f7;
-            --text-muted: #9ca3af;
-            --border-color: #272b3b;
+            --bg-main: #101010;
+            --bg-card: #201D17;
+            --bg-navbar: #15130F;
+
+            --primary: #B8954B;
+            --primary-hover: #D0AC60;
+            --gold-light: #E7C77A;
+
+            --text-main: #F5F0E6;
+            --text-muted: #B5AA96;
+            --border-color: #393226;
         }
 
         body {
@@ -34,96 +37,151 @@
             color: var(--text-main);
             font-family: 'Inter', sans-serif;
             min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
 
-        /* Navbar */
+        /* Navigation */
+
         .navbar {
             background: var(--bg-navbar);
             border-bottom: 1px solid var(--border-color);
-            padding: 16px 0;
+            padding: 15px 0;
         }
 
         .navbar-brand {
-            font-size: 25px;
-            font-weight: 800;
-            color: white !important;
-            letter-spacing: -1px;
+            font-size: 24px;
+            font-weight: 750;
+            color: var(--text-main) !important;
+            letter-spacing: -0.8px;
         }
 
         .brand-highlight {
-            color: var(--primary);
+            color: var(--gold-light);
         }
 
         .nav-link {
-            color: #d1d5db !important;
+            color: var(--text-muted) !important;
+            font-size: 14px;
             font-weight: 500;
-            transition: 0.3s;
+            transition: color 0.2s;
         }
 
-        .nav-link:hover {
-            color: white !important;
+        .nav-link:hover,
+        .nav-link:focus {
+            color: var(--gold-light) !important;
         }
 
         .navbar-toggler {
-            border-color: #555;
+            border-color: var(--border-color);
         }
 
         .navbar-toggler:focus {
             box-shadow: none;
         }
 
+        .navbar-toggler-icon {
+            filter: sepia(1) saturate(0.5);
+        }
+
         /* Main content */
+
         .main-container {
-            min-height: 75vh;
-            padding-top: 35px;
-            padding-bottom: 50px;
+            flex: 1;
+            width: 100%;
+            padding-top: 32px;
+            padding-bottom: 48px;
         }
 
         /* Cards */
+
         .card {
             background: var(--bg-card);
             color: var(--text-main);
             border: 1px solid var(--border-color);
-            border-radius: 14px;
+            border-radius: 8px;
         }
+
+        /* Text */
 
         .text-muted {
             color: var(--text-muted) !important;
         }
 
         /* Buttons */
+
         .btn-primary {
             background: var(--primary);
             border-color: var(--primary);
-            font-weight: 600;
+            color: #17130C;
+            font-weight: 650;
         }
 
         .btn-primary:hover {
             background: var(--primary-hover);
             border-color: var(--primary-hover);
+            color: #17130C;
+        }
+
+        .btn-primary:focus,
+        .btn-primary:active {
+            background: var(--primary-hover) !important;
+            border-color: var(--primary-hover) !important;
+            color: #17130C !important;
+            box-shadow: 0 0 0 0.2rem rgba(184, 149, 75, 0.2) !important;
+        }
+
+        .btn-outline-primary {
+            color: var(--gold-light);
+            border-color: var(--primary);
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #17130C;
         }
 
         /* Forms */
+
         .form-control,
         .form-select {
-            background: #101321;
-            color: white;
-            border: 1px solid var(--border-color);
+            background: #171510;
+            color: var(--text-main);
+            border: 1px solid #49402F;
         }
 
         .form-control:focus,
         .form-select:focus {
-            background: #101321;
-            color: white;
+            background: #171510;
+            color: var(--text-main);
             border-color: var(--primary);
-            box-shadow: 0 0 0 0.2rem rgba(139, 92, 246, 0.2);
+            box-shadow: 0 0 0 0.15rem rgba(184, 149, 75, 0.15);
         }
 
         .form-control::placeholder {
-            color: #858b9b;
+            color: #8E8575;
+        }
+
+        .form-select option {
+            background: var(--bg-card);
+            color: var(--text-main);
+        }
+
+        /* Flash messages */
+
+        .alert {
+            border-radius: 7px;
+        }
+
+        /* Links */
+
+        a {
+            text-decoration: none;
         }
 
         /* Footer */
+
         footer {
             background: var(--bg-navbar);
             border-top: 1px solid var(--border-color);
@@ -132,13 +190,29 @@
             text-align: center;
         }
 
-        a {
-            text-decoration: none;
+        footer strong {
+            color: var(--gold-light);
+        }
+
+        footer small {
+            font-size: 12px;
+        }
+
+        .tmdb-credit {
+            display: block;
+            margin-top: 9px;
+            font-size: 11px;
+            color: #918674;
         }
 
         @media (max-width: 768px) {
             .navbar-brand {
                 font-size: 22px;
+            }
+
+            .main-container {
+                padding-top: 24px;
+                padding-bottom: 35px;
             }
         }
     </style>
@@ -185,6 +259,7 @@
     </div>
 </nav>
 
+
 <!-- Main Content -->
 <main class="container main-container">
 
@@ -193,6 +268,7 @@
         {% for category, message in messages %}
             <div class="alert alert-{{ category }} alert-dismissible fade show"
                  role="alert">
+
                 {{ message }}
 
                 <button type="button" class="btn-close"
@@ -206,15 +282,24 @@
 
 </main>
 
+
 <!-- Footer -->
 <footer>
     <div class="container">
+
         <p class="mb-1">
             © 2026 <strong>CineBook</strong>. All rights reserved.
         </p>
+
         <small>Your Movies. Your Seats. Your Experience.</small>
+
+        <span class="tmdb-credit">
+            This product uses the TMDB API but is not endorsed or certified by TMDB.
+        </span>
+
     </div>
 </footer>
+
 
 <!-- Bootstrap JavaScript -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">

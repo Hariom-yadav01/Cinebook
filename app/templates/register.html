@@ -5,92 +5,68 @@
 
 {% block extra_css %}
 <style>
-    .auth-section {
-        min-height: 75vh;
+    .register-section {
+        min-height: 70vh;
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 30px 0;
+        padding: 25px 0;
     }
 
-    .auth-card {
+    .register-card {
         width: 100%;
-        max-width: 500px;
-        background: #141827;
-        border: 1px solid #272b3b;
-        border-radius: 18px;
-        padding: 35px;
-        box-shadow: 0 15px 45px rgba(0,0,0,0.25);
+        max-width: 450px;
+        background: #201D17;
+        border: 1px solid #393226;
+        border-radius: 7px;
+        padding: 28px;
     }
 
-    .auth-logo {
-        width: 65px;
-        height: 65px;
-        background: rgba(139,92,246,0.15);
-        color: #a78bfa;
-        border-radius: 18px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 30px;
-        margin: 0 auto 20px;
+    .register-card h2 {
+        color: #F5F0E6;
+        font-size: 25px;
+        font-weight: 650;
+        margin-bottom: 8px;
     }
 
-    .auth-title {
-        font-size: 28px;
-        font-weight: 800;
-        text-align: center;
-        color: white;
+    .register-subtitle {
+        color: #B5AA96;
+        font-size: 13px;
+        margin-bottom: 24px;
     }
 
-    .auth-subtitle {
-        color: #9ca3af;
-        text-align: center;
-        font-size: 14px;
-        margin-bottom: 28px;
-    }
-
-    .auth-card .form-label {
-        color: #d1d5db;
-        font-size: 14px;
+    .register-card .form-label {
+        color: #F5F0E6;
+        font-size: 13px;
         font-weight: 600;
     }
 
-    .auth-card .form-control {
-        padding: 12px 14px;
-        border-radius: 9px;
+    .register-card .form-control {
+        min-height: 43px;
+        border-radius: 5px;
+        font-size: 14px;
     }
 
-    .auth-submit {
-        padding: 12px;
-        border-radius: 9px;
-        font-weight: 700;
-        margin-top: 10px;
+    .register-btn {
+        min-height: 43px;
+        border-radius: 5px;
+        font-weight: 600;
+        margin-top: 5px;
     }
 
-    .auth-link {
-        color: #a78bfa;
+    .register-footer {
+        color: #B5AA96;
+        font-size: 13px;
+    }
+
+    .register-link {
+        color: #E7C77A;
         font-weight: 600;
     }
 
-    .auth-link:hover {
-        color: #c4b5fd;
+    .register-link:hover {
+        color: #D0AC60;
         text-decoration: underline;
-    }
-
-    .auth-footer {
-        color: #9ca3af;
-        font-size: 14px;
-    }
-
-    @media (max-width: 576px) {
-        .auth-card {
-            padding: 25px 20px;
-        }
-
-        .auth-title {
-            font-size: 24px;
-        }
     }
 </style>
 {% endblock %}
@@ -98,31 +74,22 @@
 
 {% block content %}
 
-<div class="auth-section">
+<div class="register-section">
 
-    <div class="auth-card">
+    <div class="register-card">
 
-        <!-- Logo -->
-        <div class="auth-logo">
-            🎬
-        </div>
+        <h2>Create Account</h2>
 
-        <!-- Heading -->
-        <h2 class="auth-title">
-            Create Account
-        </h2>
-
-        <p class="auth-subtitle">
-            Join CineBook and make every movie experience special.
+        <p class="register-subtitle">
+            Register to start using CineBook.
         </p>
 
 
-        <!-- Registration Form -->
         <form method="POST">
 
             {{ form.hidden_tag() }}
 
-            <!-- Full Name -->
+            <!-- Name -->
             <div class="mb-3">
 
                 {{ form.name.label(class="form-label") }}
@@ -146,7 +113,7 @@
 
                 {{ form.email(
                     class="form-control",
-                    placeholder="Enter your email address"
+                    placeholder="Enter your email"
                 ) }}
 
                 {% for error in form.email.errors %}
@@ -207,22 +174,20 @@
             </div>
 
 
-            <!-- Submit -->
             {{ form.submit(
-                class="btn btn-primary w-100 auth-submit",
-                value="Create My Account"
+                class="btn btn-primary w-100 register-btn",
+                value="Create Account"
             ) }}
 
         </form>
 
 
-        <!-- Login Link -->
-        <div class="text-center mt-4 auth-footer">
+        <div class="text-center mt-4 register-footer">
 
             Already have an account?
 
             <a href="{{ url_for('auth.login') }}"
-               class="auth-link">
+               class="register-link">
                 Login
             </a>
 
