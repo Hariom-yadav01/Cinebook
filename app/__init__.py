@@ -3,6 +3,7 @@ from flask_login import login_required, current_user
 from sqlalchemy import text
 from app.forms.auth_forms import LogoutForm
 from app.routes.movies import movies_bp
+from app.routes.admin import admin_bp
 from flask_wtf.csrf import CSRFProtect
 
 from config import Config
@@ -37,7 +38,7 @@ def create_app():
     from app.routes.auth import auth
     app.register_blueprint(auth)
     app.register_blueprint(movies_bp)
-
+    app.register_blueprint(admin_bp)
     @app.route("/")
     def home():
         return redirect(url_for("auth.login"))

@@ -14,6 +14,9 @@ auth = Blueprint("auth", __name__, url_prefix="/auth")
 def register():
 
     if current_user.is_authenticated:
+        if current_user.role == "ADMIN":
+            return redirect(url_for("admin.dashboard"))
+    
         return redirect(url_for("dashboard"))
 
     form = RegistrationForm()
@@ -77,8 +80,11 @@ def login():
         ):
             login_user(user, remember=form.remember.data)
             flash("Welcome back!", "success")
-            return redirect(url_for("dashboard"))
 
+            if user.role == "ADMIN":
+                return redirect(url_for("admin.dashboard"))
+
+            return redirect(url_for("dashboard"))
         flash("Invalid email or password.", "danger")
 
     return render_template("login.html", form=form)
