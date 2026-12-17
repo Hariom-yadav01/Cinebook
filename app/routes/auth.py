@@ -62,6 +62,9 @@ def register():
 def login():
 
     if current_user.is_authenticated:
+        if current_user.role == "ADMIN":
+            return redirect(url_for("admin.dashboard"))
+
         return redirect(url_for("dashboard"))
 
     form = LoginForm()

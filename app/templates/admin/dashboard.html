@@ -1,0 +1,339 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | CineBook{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-header {
+        margin-bottom: 26px;
+    }
+
+    .admin-header h1 {
+        font-size: 26px;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 5px;
+    }
+
+    .admin-header p {
+        font-size: 13px;
+        color: #777;
+        margin: 0;
+    }
+
+    .admin-label {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        background: #f2f2f2;
+        color: #333;
+        border: 1px solid #e5e5e5;
+        border-radius: 4px;
+        padding: 5px 9px;
+        margin-bottom: 12px;
+    }
+
+    .stat-card {
+        background: #fff;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        padding: 19px;
+        height: 100%;
+    }
+
+    .stat-name {
+        color: #777;
+        font-size: 13px;
+        margin-bottom: 9px;
+    }
+
+    .stat-value {
+        color: #222;
+        font-size: 27px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .admin-section {
+        background: #fff;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 22px;
+    }
+
+    .admin-section h5 {
+        font-size: 16px;
+        font-weight: 650;
+        color: #222;
+        margin-bottom: 18px;
+    }
+
+    .admin-table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+    .admin-table th {
+        color: #777;
+        font-size: 12px;
+        font-weight: 600;
+        background: #fafafa;
+        white-space: nowrap;
+    }
+
+    .admin-table td {
+        color: #444;
+        font-size: 13px;
+    }
+
+    .admin-table th,
+    .admin-table td {
+        padding: 12px 10px;
+    }
+
+    .status-label {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 4px;
+        background: #f3f3f3;
+        color: #555;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .user-name {
+        color: #222;
+        font-weight: 600;
+    }
+
+    @media (max-width: 576px) {
+        .admin-header h1 {
+            font-size: 23px;
+        }
+
+        .admin-section {
+            padding: 15px;
+        }
+
+        .stat-card {
+            padding: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="admin-header">
+
+    <span class="admin-label">ADMIN PANEL</span>
+
+    <h1>Dashboard</h1>
+
+    <p>Manage CineBook and monitor your cinema operations.</p>
+
+</div>
+
+
+<div class="admin-section">
+
+<div class="bg-white border rounded p-3 mb-4">
+    <h5 class="fw-bold mb-3">Management</h5>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('admin.movies') }}" class="btn btn-outline-dark">
+            Manage Movies
+        </a>
+
+        <a href="{{ url_for('admin.shows') }}" class="btn btn-outline-dark">
+            Manage Shows
+        </a>
+
+        <a href="{{ url_for('admin.theatres') }}" class="btn btn-outline-dark">
+            Manage Theatres, Screens & Seats
+        </a>
+    </div>
+</div>
+
+<!-- Statistics -->
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-name">Total Users</div>
+            <p class="stat-value">{{ stats.users }}</p>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-name">Active Movies</div>
+            <p class="stat-value">{{ stats.movies }}</p>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-name">Theatres</div>
+            <p class="stat-value">{{ stats.theatres }}</p>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-name">Screens</div>
+            <p class="stat-value">{{ stats.screens }}</p>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-name">Total Seats</div>
+            <p class="stat-value">{{ stats.seats }}</p>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-name">Total Shows</div>
+            <p class="stat-value">{{ stats.shows }}</p>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-name">Total Bookings</div>
+            <p class="stat-value">{{ stats.bookings }}</p>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Recent Bookings -->
+<div class="admin-section">
+
+    <h5>Recent Bookings</h5>
+
+    {% if recent_bookings %}
+
+    <div class="table-responsive">
+
+        <table class="table admin-table">
+
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Customer</th>
+                    <th>Movie</th>
+                    <th>Show Time</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for booking in recent_bookings %}
+
+                <tr>
+                    <td>#{{ booking.booking_id }}</td>
+
+                    <td>{{ booking.user.name }}</td>
+
+                    <td>{{ booking.show.movie.title }}</td>
+
+                    <td>
+                        {{ booking.show.show_time.strftime('%d %b %Y, %I:%M %p') }}
+                    </td>
+
+                    <td>
+                        ₹{{ "%.2f"|format(booking.total_amount) }}
+                    </td>
+
+                    <td>
+                        <span class="status-label">
+                            {{ booking.status|title }}
+                        </span>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <p class="text-muted mb-0">
+        No bookings found.
+    </p>
+
+    {% endif %}
+
+</div>
+
+
+<!-- Recent Users -->
+<div class="admin-section">
+
+    <h5>Recently Registered Users</h5>
+
+    {% if recent_users %}
+
+    <div class="table-responsive">
+
+        <table class="table admin-table">
+
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Registered</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for user in recent_users %}
+
+                <tr>
+                    <td class="user-name">{{ user.name }}</td>
+
+                    <td>{{ user.email }}</td>
+
+                    <td>
+                        <span class="status-label">
+                            {{ user.role|title }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ user.created_at.strftime('%d %b %Y') if user.created_at else 'N/A' }}
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <p class="text-muted mb-0">No users found.</p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

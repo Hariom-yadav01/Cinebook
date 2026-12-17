@@ -1,4 +1,4 @@
-from flask import Flask, app, redirect, url_for, render_template
+from flask import Flask, redirect, url_for, render_template
 from flask_login import login_required, current_user
 from sqlalchemy import text
 from app.forms.auth_forms import LogoutForm

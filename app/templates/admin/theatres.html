@@ -1,0 +1,421 @@
+
+{% extends "base.html" %}
+
+{% block title %}Theatre Management | CineBook{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-heading h1 {
+        font-size: 25px;
+        font-weight: 700;
+        color: #222;
+    }
+
+    .page-heading p {
+        color: #777;
+        font-size: 13px;
+    }
+
+    .admin-card {
+        background: #fff;
+        border: 1px solid #eee;
+        border-radius: 9px;
+        padding: 22px;
+        margin-bottom: 20px;
+    }
+
+    .admin-card h5 {
+        font-size: 16px;
+        font-weight: 650;
+        margin-bottom: 18px;
+    }
+
+    .theatre-card {
+        background: #fff;
+        border: 1px solid #e8e8e8;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+
+    .theatre-heading {
+        background: #fafafa;
+        border-bottom: 1px solid #eee;
+        padding: 17px 20px;
+    }
+
+    .theatre-heading h5 {
+        font-size: 16px;
+        font-weight: 650;
+        margin: 0 0 4px;
+    }
+
+    .theatre-location {
+        color: #777;
+        font-size: 12px;
+    }
+
+    .theatre-body {
+        padding: 20px;
+    }
+
+    .screen-card {
+        border: 1px solid #eee;
+        border-radius: 7px;
+        padding: 16px;
+        margin-bottom: 15px;
+    }
+
+    .screen-card:last-child {
+        margin-bottom: 0;
+    }
+
+    .screen-title {
+        font-size: 14px;
+        font-weight: 650;
+        margin-bottom: 12px;
+    }
+
+    .seat-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin: 12px 0 17px;
+    }
+
+    .seat-tag {
+        display: inline-block;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 5px 8px;
+        font-size: 11px;
+        color: #444;
+        background: #fafafa;
+    }
+
+    .seat-tag.premium {
+        background: #f0f0f0;
+        border-color: #bbb;
+        font-weight: 600;
+    }
+
+    .form-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #555;
+    }
+
+    .form-control {
+        font-size: 13px;
+    }
+
+    .form-help {
+        color: #888;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    .empty-state {
+        color: #777;
+        font-size: 13px;
+        padding: 15px 0;
+    }
+
+    .section-divider {
+        border-top: 1px solid #eee;
+        margin: 18px 0;
+    }
+
+    @media(max-width: 576px) {
+        .admin-card,
+        .theatre-body {
+            padding: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="page-heading mb-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+        <div>
+            <h1>Theatre Management</h1>
+            <p>Add theatres, configure screens and manage seat inventory.</p>
+        </div>
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="btn btn-outline-secondary btn-sm">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- Add Theatre -->
+<div class="admin-card">
+
+    <h5>Add New Theatre</h5>
+
+    <form method="POST" action="{{ url_for('admin.theatres') }}">
+
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <label class="form-label">Theatre Name *</label>
+                <input type="text"
+                       name="name"
+                       class="form-control"
+                       maxlength="150"
+                       placeholder="e.g. PVR Cinema"
+                       required>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">City *</label>
+                <input type="text"
+                       name="city"
+                       class="form-control"
+                       maxlength="100"
+                       placeholder="e.g. Agra"
+                       required>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Location / Address</label>
+                <input type="text"
+                       name="location"
+                       class="form-control"
+                       maxlength="255"
+                       placeholder="Enter theatre address">
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    Add Theatre
+                </button>
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- Existing Theatres -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0 fw-bold">Existing Theatres</h5>
+    <span class="text-muted small">{{ theatres|length }} theatres</span>
+</div>
+
+
+{% if theatres %}
+
+    {% for theatre in theatres %}
+
+        <div class="theatre-card">
+
+            <div class="theatre-heading">
+
+                <h5>{{ theatre.name }}</h5>
+
+                <div class="theatre-location">
+                    {{ theatre.location or 'Address not added' }}
+                    · {{ theatre.city }}
+                </div>
+
+            </div>
+
+
+            <div class="theatre-body">
+
+                <!-- Screens -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                    <strong class="small">Screens</strong>
+
+                    <span class="text-muted small">
+                        {{ theatre.screens|length }} screens
+                    </span>
+
+                </div>
+
+
+                {% if theatre.screens %}
+
+                    {% for screen in theatre.screens %}
+
+                        <div class="screen-card">
+
+                            <div class="screen-title">
+                                {{ screen.screen_name }}
+                            </div>
+
+
+                            <!-- Existing Seats -->
+                            {% set seats = screen_seats.get(screen.screen_id, []) %}
+
+                            <div class="text-muted small">
+                                {{ seats|length }} seats configured
+                            </div>
+
+                            {% if seats %}
+
+                                <div class="seat-list">
+
+                                    {% for seat in seats %}
+
+                                        <span class="seat-tag
+                                            {% if seat.seat_type == 'PREMIUM' %}premium{% endif %}">
+                                            {{ seat.seat_number }}
+                                        </span>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            {% else %}
+
+                                <p class="empty-state">
+                                    No seats configured for this screen.
+                                </p>
+
+                            {% endif %}
+
+
+                            <div class="section-divider"></div>
+
+
+                            <!-- Add Seats -->
+                            <form method="POST"
+                                  action="{{ url_for('admin.add_seats', screen_id=screen.screen_id) }}">
+
+                                <input type="hidden" name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <div class="small fw-semibold mb-2">
+                                    Add Seats
+                                </div>
+
+                                <div class="row g-2 align-items-end">
+
+                                    <div class="col-6 col-md-3">
+                                        <label class="form-label">Row Label</label>
+                                        <input type="text"
+                                               name="row_label"
+                                               class="form-control"
+                                               value="A"
+                                               maxlength="3"
+                                               required>
+                                    </div>
+
+                                    <div class="col-6 col-md-3">
+                                        <label class="form-label">Seat Count</label>
+                                        <input type="number"
+                                               name="seat_count"
+                                               class="form-control"
+                                               min="1"
+                                               max="100"
+                                               placeholder="10"
+                                               required>
+                                    </div>
+
+                                    <div class="col-6 col-md-3">
+                                        <label class="form-label">Premium From</label>
+                                        <input type="number"
+                                               name="premium_from"
+                                               class="form-control"
+                                               min="1"
+                                               placeholder="7"
+                                               required>
+                                    </div>
+
+                                    <div class="col-6 col-md-3">
+                                        <button type="submit"
+                                                class="btn btn-primary btn-sm w-100">
+                                            Add Seats
+                                        </button>
+                                    </div>
+
+                                </div>
+
+                                <div class="form-help">
+                                    Example: 10 seats, premium from 7 = A1–A6 Regular and A7–A10 Premium.
+                                    Existing seat numbers are skipped.
+                                </div>
+
+                            </form>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p class="empty-state">
+                        No screens added to this theatre yet.
+                    </p>
+
+                {% endif %}
+
+
+                <div class="section-divider"></div>
+
+
+                <!-- Add Screen -->
+                <form method="POST"
+                      action="{{ url_for('admin.add_screen', theatre_id=theatre.theatre_id) }}">
+
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <div class="small fw-semibold mb-2">
+                        Add Screen
+                    </div>
+
+                    <div class="row g-2">
+
+                        <div class="col-md-8">
+                            <input type="text"
+                                   name="screen_name"
+                                   class="form-control"
+                                   maxlength="100"
+                                   placeholder="e.g. Screen 3"
+                                   required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <button type="submit"
+                                    class="btn btn-outline-primary btn-sm w-100">
+                                Add Screen
+                            </button>
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <div class="admin-card text-center text-muted">
+        No theatres found. Add your first theatre above.
+    </div>
+
+{% endif %}
+
+{% endblock %}

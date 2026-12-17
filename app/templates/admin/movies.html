@@ -1,0 +1,109 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Movies | CineBook{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Movie Management</h2>
+            <p class="text-muted mb-0">Add, update and manage movie availability.</p>
+        </div>
+        <a href="{{ url_for('admin.add_movie') }}" class="btn btn-dark">
+            Add Movie
+        </a>
+    </div>
+
+    <form method="GET" class="row g-2 mb-4">
+        <div class="col-md-6">
+            <input type="search" name="q" class="form-control"
+                   placeholder="Search movie title..." value="{{ search }}">
+        </div>
+        <div class="col-md-3">
+            <select name="status" class="form-select">
+                <option value="active" {% if status == 'active' %}selected{% endif %}>Active Movies</option>
+                <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Inactive Movies</option>
+                <option value="all" {% if status == 'all' %}selected{% endif %}>All Movies</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button class="btn btn-outline-dark w-100" type="submit">Search</button>
+        </div>
+    </form>
+
+    <div class="table-responsive bg-white border rounded">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Movie</th>
+                    <th>Language</th>
+                    <th>Duration</th>
+                    <th>Rating</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for movie in movies %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            {% if movie.poster_url %}
+                                <img src="{{ movie.poster_url }}" alt="{{ movie.title }}"
+                                     style="width:48px;height:68px;object-fit:cover;"
+                                     class="rounded">
+                            {% endif %}
+                            <div>
+                                <strong>{{ movie.title }}</strong>
+                                <div class="small text-muted">{{ movie.genre or 'Genre not set' }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ movie.language or '-' }}</td>
+                    <td>{{ movie.duration_minutes }} min</td>
+                    <td>{{ movie.rating if movie.rating is not none else '-' }}</td>
+                    <td>
+                        {% if movie.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ url_for('admin.edit_movie', movie_id=movie.movie_id) }}"
+                           class="btn btn-sm btn-outline-primary">Edit</a>
+
+                        <form method="POST"
+                              action="{{ url_for('admin.toggle_movie', movie_id=movie.movie_id) }}"
+                              class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-secondary"
+                                    onclick="return confirm('Change this movie status?')">
+                                {{ 'Deactivate' if movie.is_active else 'Activate' }}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                        No movies found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p class="small text-muted mt-2">
+        Showing up to 200 matching movies. Search by title to find older records.
+    </p>
+
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-link px-0 mt-2">
+        Back to Admin Dashboard
+    </a>
+</div>
+{% endblock %}

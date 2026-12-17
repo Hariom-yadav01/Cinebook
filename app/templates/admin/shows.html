@@ -1,0 +1,103 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Shows | CineBook{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Show Scheduling</h2>
+        <p class="text-muted mb-0">Schedule movie shows in your theatre screens.</p>
+    </div>
+
+    <div class="bg-white border rounded p-4 mb-4">
+        <h5 class="fw-bold mb-3">Schedule a New Show</h5>
+
+        {% if not movies %}
+            <p class="text-muted">There are no active movies. Add or activate a movie first.</p>
+        {% elif not screens %}
+            <p class="text-muted">Add a theatre and screen before scheduling a show.</p>
+        {% else %}
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Movie *</label>
+                    <select name="movie_id" class="form-select" required>
+                        <option value="">Select movie</option>
+                        {% for movie in movies %}
+                            <option value="{{ movie.movie_id }}">{{ movie.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Screen *</label>
+                    <select name="screen_id" class="form-select" required>
+                        <option value="">Select screen</option>
+                        {% for screen in screens %}
+                            <option value="{{ screen.screen_id }}">
+                                {{ screen.theatre.name }} — {{ screen.screen_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Show Date & Time *</label>
+                    <input type="datetime-local" name="show_time"
+                           class="form-control" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Ticket Price (₹) *</label>
+                    <input type="number" name="price" class="form-control"
+                           min="1" step="0.01" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-dark">Schedule Show</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <h5 class="fw-bold mb-3">Existing Shows</h5>
+
+    <div class="table-responsive bg-white border rounded">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Movie</th>
+                    <th>Theatre</th>
+                    <th>Screen</th>
+                    <th>Date & Time</th>
+                    <th>Ticket Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for show in shows %}
+                <tr>
+                    <td>{{ show.movie.title }}</td>
+                    <td>{{ show.screen.theatre.name }}</td>
+                    <td>{{ show.screen.screen_name }}</td>
+                    <td>{{ show.show_time.strftime('%d %b %Y, %I:%M %p') }}</td>
+                    <td>₹{{ '%.2f'|format(show.price) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        No shows found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-link px-0 mt-3">
+        Back to Admin Dashboard
+    </a>
+</div>
+{% endblock %}
