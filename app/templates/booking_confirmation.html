@@ -79,11 +79,11 @@
     <div class="text-center mb-4">
 
         <h2 class="confirmation-title">
-            Booking Confirmed
+            Seat Reservation Confirmed
         </h2>
 
         <p class="confirmation-subtitle">
-            Your booking has been saved successfully.
+            Your seat reservation has been saved successfully.
         </p>
 
     </div>
@@ -125,7 +125,7 @@
         <div class="booking-detail">
             <strong>Seats</strong>
             <span>
-                {% for item in booking.booking_seats %}
+                {% for item in booking_seats %}
                     {{ item.seat.seat_number }}{% if not loop.last %}, {% endif %}
                 {% endfor %}
             </span>
