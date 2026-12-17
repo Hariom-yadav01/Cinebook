@@ -1,6 +1,7 @@
 
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 from functools import wraps
 
 from flask import (
@@ -427,79 +428,31 @@ def toggle_movie(movie_id):
     return redirect(url_for("admin.movies"))
 
 
+
 # --------------------------------------------------
-# SHOW SCHEDULING
+# AUTOMATIC SHOW SCHEDULING
 # --------------------------------------------------
 
-@admin_bp.route("/shows", methods=["GET", "POST"])
-@login_required
-@admin_required
-def shows():
-    if request.method == "POST":
-        try:
-            movie_id = int(request.form.get("movie_id", "0"))
-            screen_id = int(request.form.get("screen_id", "0"))
-            price = float(request.form.get("price", "0"))
-            show_time = datetime.fromisoformat(
-                request.form.get("show_time", "").strip()
-            )
-        except (ValueError, TypeError):
-            flash("Enter valid movie, screen, date/time, and price.", "danger")
-            return redirect(url_for("admin.shows"))
+def build_auto_schedule():
+    """
+    Generate one proposed show per active movie over the next 14 days.
+    Existing shows are treated as occupied screen time.
+    Times are stored as naive IST datetimes to match the current app's
+    datetime-local show scheduling convention.
+    """
 
-        movie = db.session.get(Movie, movie_id)
-        screen = db.session.get(Screen, screen_id)
+    now = datetime.now(ZoneInfo("Asia/Kolkata")).replace(tzinfo=None)
 
-        if movie is None or not movie.is_active:
-            flash("Select a valid active movie.", "danger")
-            return redirect(url_for("admin.shows"))
+    first_day = now.date()
+    last_day = first_day + timedelta(days=13)
 
-        if screen is None:
-            flash("Select a valid screen.", "danger")
-            return redirect(url_for("admin.shows"))
+    day_start = datetime.combine(first_day, datetime.min.time())
+    day_end = datetime.combine(
+        last_day + timedelta(days=1),
+        datetime.min.time()
+    )
 
-        if show_time <= datetime.now():
-            flash("Show date and time must be in the future.", "danger")
-            return redirect(url_for("admin.shows"))
-
-        if price <= 0:
-            flash("Ticket price must be greater than zero.", "danger")
-            return redirect(url_for("admin.shows"))
-
-        seat_count = Seat.query.filter_by(screen_id=screen_id).count()
-        if seat_count == 0:
-            flash("Add seats to this screen before scheduling a show.", "warning")
-            return redirect(url_for("admin.shows"))
-
-        duplicate = Show.query.filter_by(
-            screen_id=screen_id,
-            show_time=show_time
-        ).first()
-
-        if duplicate:
-            flash("This screen already has a show at that date and time.", "warning")
-            return redirect(url_for("admin.shows"))
-
-        try:
-            db.session.add(Show(
-                movie_id=movie_id,
-                screen_id=screen_id,
-                show_time=show_time,
-                price=price
-            ))
-            db.session.commit()
-            flash("Show scheduled successfully.", "success")
-
-        except IntegrityError:
-            db.session.rollback()
-            flash("A show already exists for this screen and time.", "danger")
-        except Exception:
-            db.session.rollback()
-            flash("Could not schedule the show.", "danger")
-
-        return redirect(url_for("admin.shows"))
-
-    active_movies = (
+    movies = (
         Movie.query
         .filter(Movie.is_active.is_(True))
         .order_by(Movie.title.asc())
@@ -513,19 +466,215 @@ def shows():
         .all()
     )
 
-    show_list = (
+    # Only screens with seats can host bookable shows.
+    screens = [
+        screen for screen in screens
+        if Seat.query.filter_by(screen_id=screen.screen_id).first()
+    ]
+
+    existing_shows = (
         Show.query
-        .join(Movie)
-        .join(Screen)
-        .join(Theatre)
-        .order_by(Show.show_time.desc())
-        .limit(200)
+        .filter(
+            Show.show_time >= day_start,
+            Show.show_time < day_end
+        )
+        .order_by(Show.show_time.asc())
         .all()
     )
 
+    # Movies already scheduled in the period are not duplicated.
+    scheduled_movie_ids = {
+        show.movie_id
+        for show in existing_shows
+        if show.show_time + timedelta(
+            minutes=show.movie.duration_minutes
+        ) > now
+    }
+
+    # Store occupied intervals by screen and date.
+    occupied = {}
+
+    for show in existing_shows:
+        duration = show.movie.duration_minutes
+        show_start = show.show_time
+        show_end = show_start + timedelta(minutes=duration)
+
+        key = (show.screen_id, show_start.date())
+        occupied.setdefault(key, []).append((show_start, show_end))
+
+    for key in occupied:
+        occupied[key].sort(key=lambda interval: interval[0])
+
+    proposed = []
+    skipped = []
+
+    gap = timedelta(minutes=30)
+    opening_time = datetime.strptime("10:00", "%H:%M").time()
+    closing_time = datetime.strptime("23:00", "%H:%M").time()
+
+    for movie in movies:
+        if movie.movie_id in scheduled_movie_ids:
+            skipped.append({
+                "movie": movie.title,
+                "reason": "Already has a show in this scheduling period."
+            })
+            continue
+
+        if not movie.duration_minutes or movie.duration_minutes <= 0:
+            skipped.append({
+                "movie": movie.title,
+                "reason": "Invalid movie duration."
+            })
+            continue
+
+        best_slot = None
+
+        for day_offset in range(14):
+            current_day = first_day + timedelta(days=day_offset)
+
+            for screen in screens:
+                candidate = datetime.combine(current_day, opening_time)
+
+                # Do not schedule a show in the past.
+                if current_day == now.date() and candidate <= now:
+                    candidate = now.replace(
+                        second=0,
+                        microsecond=0
+                    )
+                    remainder = candidate.minute % 15
+                    if remainder:
+                        candidate += timedelta(minutes=15 - remainder)
+
+                key = (screen.screen_id, current_day)
+                intervals = occupied.get(key, [])
+
+                for existing_start, existing_end in intervals:
+                    candidate_end = candidate + timedelta(
+                        minutes=movie.duration_minutes
+                    )
+
+                    if candidate_end + gap <= existing_start:
+                        break
+
+                    if candidate < existing_end + gap:
+                        candidate = existing_end + gap
+
+                candidate_end = candidate + timedelta(
+                    minutes=movie.duration_minutes
+                )
+
+                closing = datetime.combine(current_day, closing_time)
+
+                if candidate_end <= closing:
+                    slot = (candidate, screen)
+
+                    if best_slot is None or slot[0] < best_slot[0]:
+                        best_slot = slot
+
+            # Once a slot is found on this day, later days cannot be earlier.
+            if best_slot is not None:
+                break
+
+        if best_slot is None:
+            skipped.append({
+                "movie": movie.title,
+                "reason": "No available screen slot in the next 14 days."
+            })
+            continue
+
+        show_start, selected_screen = best_slot
+        show_end = show_start + timedelta(
+            minutes=movie.duration_minutes
+        )
+
+        proposed.append({
+            "movie": movie,
+            "screen": selected_screen,
+            "show_time": show_start,
+            "show_end": show_end
+        })
+
+        key = (selected_screen.screen_id, show_start.date())
+        occupied.setdefault(key, []).append((show_start, show_end))
+        occupied[key].sort(key=lambda interval: interval[0])
+
+    return proposed, skipped
+
+
+@admin_bp.route("/shows/auto", methods=["GET", "POST"])
+@login_required
+@admin_required
+def auto_schedule():
+    if request.method == "POST":
+        action = request.form.get("action", "")
+
+        try:
+            price = float(request.form.get("price", "0"))
+        except (ValueError, TypeError):
+            flash("Enter a valid ticket price.", "danger")
+            return redirect(url_for("admin.auto_schedule"))
+
+        if price <= 0:
+            flash("Ticket price must be greater than zero.", "danger")
+            return redirect(url_for("admin.auto_schedule"))
+
+        proposed, skipped = build_auto_schedule()
+
+        if action == "preview":
+            return render_template(
+                "admin/auto_schedule.html",
+                proposed=proposed,
+                skipped=skipped,
+                price=price,
+                preview=True
+            )
+
+        if action != "generate":
+            flash("Invalid scheduling action.", "danger")
+            return redirect(url_for("admin.auto_schedule"))
+
+        if not proposed:
+            flash("No new shows could be generated.", "warning")
+            return redirect(url_for("admin.auto_schedule"))
+
+        try:
+            new_shows = [
+                Show(
+                    movie_id=item["movie"].movie_id,
+                    screen_id=item["screen"].screen_id,
+                    show_time=item["show_time"],
+                    price=price
+                )
+                for item in proposed
+            ]
+
+            db.session.add_all(new_shows)
+            db.session.commit()
+
+            flash(
+                f"{len(new_shows)} shows generated successfully. "
+                f"{len(skipped)} movies skipped.",
+                "success"
+            )
+
+        except IntegrityError:
+            db.session.rollback()
+            flash(
+                "A scheduling conflict occurred. No shows were saved. "
+                "Preview the schedule again.",
+                "danger"
+            )
+
+        except Exception:
+            db.session.rollback()
+            flash("Could not generate shows. No changes were saved.", "danger")
+
+        return redirect(url_for("admin.shows"))
+
     return render_template(
-        "admin/shows.html",
-        movies=active_movies,
-        screens=screens,
-        shows=show_list
+        "admin/auto_schedule.html",
+        proposed=None,
+        skipped=None,
+        price=200,
+        preview=False
     )

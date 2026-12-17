@@ -1,0 +1,144 @@
+
+{% extends "base.html" %}
+
+{% block title %}Automatic Scheduling | CineBook{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Automatic Show Scheduling</h2>
+        <p class="text-muted">
+            Generate showtimes for active movies using available theatre screens.
+        </p>
+    </div>
+
+    {% if not preview %}
+    <div class="bg-white border rounded p-4 mb-4">
+        <h5 class="fw-bold mb-3">Scheduling Settings</h5>
+
+        <div class="mb-3">
+            <label class="form-label">Ticket Price (₹)</label>
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <input type="number" name="price" class="form-control mb-3"
+                       min="1" step="0.01" value="200" required>
+
+                <button type="submit" name="action" value="preview"
+                        class="btn btn-dark">
+                    Preview Automatic Schedule
+                </button>
+            </form>
+        </div>
+
+        <hr>
+
+        <p class="small text-muted mb-1">Scheduling rules</p>
+        <ul class="small text-muted mb-0">
+            <li>Scheduling period: next 14 days, including today.</li>
+            <li>First show: 10:00 AM.</li>
+            <li>Last show must finish by 11:00 PM.</li>
+            <li>Minimum gap between shows: 30 minutes.</li>
+            <li>One generated show per movie in this period.</li>
+            <li>Existing shows are preserved.</li>
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if preview %}
+    <div class="bg-white border rounded p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Schedule Preview</h5>
+            <span class="badge bg-success">
+                {{ proposed|length }} proposed
+            </span>
+        </div>
+
+        <p class="text-muted small">
+            Ticket price: ₹{{ '%.2f'|format(price) }}.
+            Review the proposed shows before saving them.
+        </p>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Movie</th>
+                        <th>Theatre</th>
+                        <th>Screen</th>
+                        <th>Show Date</th>
+                        <th>Show Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in proposed %}
+                    <tr>
+                        <td>{{ item.movie.title }}</td>
+                        <td>{{ item.screen.theatre.name }}</td>
+                        <td>{{ item.screen.screen_name }}</td>
+                        <td>{{ item.show_time.strftime('%d %b %Y') }}</td>
+                        <td>{{ item.show_time.strftime('%I:%M %p') }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-3">
+                            No new shows can be generated.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if proposed %}
+        <form method="POST" class="d-flex flex-wrap gap-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="price" value="{{ price }}">
+
+            <button type="submit" name="action" value="generate"
+                    class="btn btn-dark"
+                    onclick="return confirm('Generate these shows in the live database?')">
+                Confirm and Generate Shows
+            </button>
+
+            <a href="{{ url_for('admin.auto_schedule') }}"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if skipped %}
+    <div class="bg-white border rounded p-4 mb-4">
+        <h5 class="fw-bold mb-3">Skipped Movies ({{ skipped|length }})</h5>
+
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Movie</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in skipped %}
+                    <tr>
+                        <td>{{ item.movie }}</td>
+                        <td>{{ item.reason }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    <a href="{{ url_for('admin.shows') }}" class="btn btn-link px-0">
+        Back to Show Management
+    </a>
+
+</div>
+{% endblock %}
