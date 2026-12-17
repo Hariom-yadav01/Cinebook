@@ -669,7 +669,7 @@ def auto_schedule():
             db.session.rollback()
             flash("Could not generate shows. No changes were saved.", "danger")
 
-        return redirect(url_for("admin.shows"))
+        return redirect(url_for("admin.auto_schedule"))
 
     return render_template(
         "admin/auto_schedule.html",
