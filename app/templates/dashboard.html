@@ -1,49 +1,63 @@
-
+```html
 {% extends "base.html" %}
 
 {% block title %}My Dashboard | CineBook{% endblock %}
 
 {% block extra_css %}
 <style>
+    .dashboard-page {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
     .dashboard-header {
         margin-bottom: 28px;
     }
 
     .dashboard-header h1 {
-        color: #F5F0E6;
+        color: #222;
         font-size: 27px;
-        font-weight: 650;
+        font-weight: 700;
         margin-bottom: 6px;
     }
 
     .dashboard-header p {
-        color: #B5AA96;
+        color: #777;
         font-size: 14px;
+        margin: 0;
     }
 
     .dashboard-card {
-        background: #201D17;
-        border: 1px solid #393226;
-        border-radius: 7px;
-        padding: 22px;
+        background: #fff;
+        border: 1px solid #eee;
+        border-radius: 10px;
+        padding: 23px;
         height: 100%;
     }
 
     .dashboard-card h5 {
-        color: #F5F0E6;
-        font-size: 17px;
+        color: #222;
+        font-size: 16px;
         font-weight: 650;
-        margin-bottom: 18px;
+        margin-bottom: 20px;
+    }
+
+    .info-item {
+        margin-bottom: 19px;
+    }
+
+    .info-item:last-child {
+        margin-bottom: 0;
     }
 
     .info-label {
-        color: #B5AA96;
+        color: #888;
         font-size: 12px;
         margin-bottom: 5px;
     }
 
     .info-value {
-        color: #F5F0E6;
+        color: #333;
         font-size: 14px;
         font-weight: 500;
         overflow-wrap: anywhere;
@@ -51,41 +65,90 @@
 
     .account-type {
         display: inline-block;
-        color: #E7C77A;
-        background: #302719;
-        border: 1px solid #594629;
-        border-radius: 4px;
+        color: #333;
+        background: #f5f5f5;
+        border: 1px solid #e8e8e8;
+        border-radius: 5px;
         padding: 5px 10px;
         font-size: 12px;
-        text-transform: capitalize;
-    }
-
-    .section-heading {
-        color: #F5F0E6;
-        font-size: 19px;
-        font-weight: 650;
-        margin-bottom: 16px;
+        font-weight: 600;
     }
 
     .dashboard-description {
-        color: #B5AA96;
+        color: #777;
         font-size: 13px;
-        line-height: 1.6;
-    }
-
-    .booking-empty {
-        border: 1px solid #393226;
-        border-radius: 6px;
-        padding: 25px 18px;
-        text-align: center;
-        color: #B5AA96;
+        line-height: 1.7;
+        margin-bottom: 20px;
+        max-width: 480px;
     }
 
     .dashboard-btn {
         border-radius: 5px;
         font-size: 13px;
         font-weight: 600;
-        padding: 9px 15px;
+        padding: 9px 16px;
+    }
+
+    .section-heading {
+        color: #222;
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 16px;
+    }
+
+    .booking-empty {
+        background: #fafafa;
+        border: 1px solid #eee;
+        border-radius: 7px;
+        padding: 30px 18px;
+        text-align: center;
+    }
+
+    .booking-empty p {
+        color: #777;
+        font-size: 13px;
+        margin-bottom: 17px;
+    }
+
+    .booking-item {
+        border: 1px solid #eee;
+        border-radius: 7px;
+        padding: 16px;
+        margin-bottom: 12px;
+    }
+
+    .booking-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .booking-title {
+        color: #222;
+        font-size: 14px;
+        font-weight: 650;
+        margin-bottom: 7px;
+    }
+
+    .booking-meta {
+        color: #777;
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .booking-status {
+        display: inline-block;
+        background: #f5f5f5;
+        border: 1px solid #eee;
+        border-radius: 4px;
+        color: #555;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 8px;
+    }
+
+    .dashboard-footer {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 22px;
     }
 
     @media (max-width: 576px) {
@@ -94,7 +157,11 @@
         }
 
         .dashboard-card {
-            padding: 17px;
+            padding: 18px;
+        }
+
+        .dashboard-footer {
+            margin-top: 18px;
         }
     }
 </style>
@@ -103,111 +170,150 @@
 
 {% block content %}
 
-<!-- Welcome -->
-<div class="dashboard-header">
+<div class="dashboard-page">
 
-    <h1>Welcome, {{ current_user.name }}</h1>
-
-    <p>
-        Manage your account and movie bookings.
-    </p>
-
-</div>
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <h1>Welcome, {{ current_user.name }}</h1>
+        <p>Manage your account and keep track of your movie bookings.</p>
+    </div>
 
 
-<!-- Account and Movies -->
-<div class="row g-3 mb-4">
+    <!-- Account Information and Explore Movies -->
+    <div class="row g-3 mb-4">
 
-    <div class="col-lg-5">
+        <div class="col-lg-5">
+            <div class="dashboard-card">
 
-        <div class="dashboard-card">
+                <h5>Account Information</h5>
 
-            <h5>Account Information</h5>
-
-            <div class="mb-3">
-                <div class="info-label">Name</div>
-                <div class="info-value">
-                    {{ current_user.name }}
+                <div class="info-item">
+                    <div class="info-label">Full Name</div>
+                    <div class="info-value">{{ current_user.name }}</div>
                 </div>
-            </div>
 
-            <div class="mb-3">
-                <div class="info-label">Email Address</div>
-                <div class="info-value">
-                    {{ current_user.email }}
+                <div class="info-item">
+                    <div class="info-label">Email Address</div>
+                    <div class="info-value">{{ current_user.email }}</div>
                 </div>
-            </div>
 
-            <div>
-                <div class="info-label">Account Type</div>
-                <span class="account-type">
-                    {{ current_user.role }}
-                </span>
-            </div>
+                <div class="info-item">
+                    <div class="info-label">Account Type</div>
+                    <span class="account-type">
+                        {{ current_user.role|title }}
+                    </span>
+                </div>
 
+            </div>
+        </div>
+
+
+        <div class="col-lg-7">
+            <div class="dashboard-card d-flex flex-column justify-content-center">
+
+                <h5>Explore Movies</h5>
+
+                <p class="dashboard-description">
+                    Discover the latest movies, explore available shows
+                    and book your seats for your next cinema visit.
+                </p>
+
+                <div>
+                    <a href="{{ url_for('movies.movie_list') }}"
+                       class="btn btn-primary dashboard-btn">
+                        Browse Movies
+                    </a>
+                </div>
+
+            </div>
         </div>
 
     </div>
 
 
-    <div class="col-lg-7">
+    <!-- Booking History -->
+    <div class="mb-4">
 
-        <div class="dashboard-card">
+        <h2 class="section-heading">My Bookings</h2>
 
-            <h5>Explore Movies</h5>
+        {% set bookings = current_user.bookings|sort(attribute='booking_date', reverse=True) %}
 
-            <p class="dashboard-description">
-                Browse available movies, check their details
-                and choose a movie for your next cinema visit.
-            </p>
+        {% if bookings %}
 
-            <a href="{{ url_for('movies.movie_list') }}"
-               class="btn btn-primary dashboard-btn">
-                Browse Movies
-            </a>
+            {% for booking in bookings %}
 
-        </div>
+                <div class="booking-item">
+
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+
+                        <div>
+                            <div class="booking-title">
+                                {{ booking.show.movie.title }}
+                            </div>
+
+                            <div class="booking-meta">
+                                Theatre:
+                                {{ booking.show.screen.theatre.name }}
+                                <br>
+
+                                Show:
+                                {{ booking.show.show_time.strftime('%d %b %Y, %I:%M %p') }}
+                                <br>
+
+                                Booking ID:
+                                #{{ booking.booking_id }}
+                            </div>
+                        </div>
+
+                        <div class="text-end">
+                            <div class="booking-title">
+                                ₹{{ "%.2f"|format(booking.total_amount) }}
+                            </div>
+
+                            <span class="booking-status">
+                                {{ booking.status|title }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="booking-empty">
+                <p>You haven't made any bookings yet.</p>
+
+                <a href="{{ url_for('movies.movie_list') }}"
+                   class="btn btn-primary dashboard-btn">
+                    Explore Movies
+                </a>
+            </div>
+
+        {% endif %}
 
     </div>
 
-</div>
 
+    <!-- Logout -->
+    <div class="dashboard-footer">
 
-<!-- Booking History -->
-<div class="dashboard-card mb-4">
+        <form method="POST" action="{{ url_for('auth.logout') }}">
 
-    <h5>My Bookings</h5>
+            {{ logout_form.hidden_tag() }}
 
-    <div class="booking-empty">
+            {{ logout_form.submit(
+                class="btn btn-outline-secondary dashboard-btn",
+                value="Logout"
+            ) }}
 
-        <p class="mb-3">
-            You haven't viewed any booking history here yet.
-        </p>
-
-        <a href="{{ url_for('movies.movie_list') }}"
-           class="btn btn-outline-primary dashboard-btn">
-            Explore Movies
-        </a>
+        </form>
 
     </div>
-
-</div>
-
-
-<!-- Logout -->
-<div class="d-flex justify-content-end">
-
-    <form method="POST" action="{{ url_for('auth.logout') }}">
-
-        {{ logout_form.hidden_tag() }}
-
-        {{ logout_form.submit(
-            class="btn btn-outline-danger dashboard-btn",
-            value="Logout"
-        ) }}
-
-    </form>
 
 </div>
 
 {% endblock %}
+```

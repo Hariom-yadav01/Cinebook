@@ -316,6 +316,28 @@
 
 
 {% block content %}
+{% set language_names = {
+    'hi': 'Hindi',
+    'en': 'English',
+    'ta': 'Tamil',
+    'te': 'Telugu',
+    'ml': 'Malayalam',
+    'kn': 'Kannada',
+    'bn': 'Bengali',
+    'mr': 'Marathi',
+    'pa': 'Punjabi',
+    'gu': 'Gujarati',
+    'ja': 'Japanese',
+    'ko': 'Korean',
+    'zh': 'Chinese',
+    'fr': 'French',
+    'es': 'Spanish',
+    'de': 'German',
+    'it': 'Italian',
+    'ru': 'Russian',
+    'ar': 'Arabic',
+    'th': 'Thai'
+} %}
 
 <!-- Heading -->
 
@@ -547,7 +569,7 @@
                 </div>
 
                 <div class="movie-meta">
-                    {{ movie.language or "Language not specified" }}
+                    {{ language_names.get((movie.language or '')|lower, movie.language or 'Language not specified') }}
                 </div>
 
                 <a href="{{ url_for('movies.movie_detail', movie_id=movie.movie_id) }}"

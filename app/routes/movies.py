@@ -1,3 +1,6 @@
+import re
+from itertools import groupby
+from datetime import datetime
 from sqlalchemy import text
 from flask import (
     Blueprint, render_template, request,
@@ -113,7 +116,10 @@ def movie_detail(movie_id):
         Show.query
         .join(Screen, Show.screen_id == Screen.screen_id)
         .join(Theatre, Screen.theatre_id == Theatre.theatre_id)
-        .filter(Show.movie_id == movie_id)
+        .filter(
+            Show.movie_id == movie_id,
+            Show.show_time >= datetime.now()
+        )
         .order_by(Show.show_time.asc())
         .all()
     )
@@ -175,13 +181,35 @@ def create_booking(show_id):
 
     # Verify that every selected seat belongs to this show's screen
     seats = (
-        Seat.query
-        .filter(
-            Seat.seat_id.in_(selected_seat_ids),
-            Seat.screen_id == show.screen_id
-        )
-        .all()
+    Seat.query
+    .filter_by(screen_id=show.screen_id)
+    .all()
     )
+
+    def seat_sort_key(seat):
+        match = re.match(r"^([A-Za-z]+)[- ]?(\d+)$", seat.seat_number.strip())
+
+        if match:
+            return (match.group(1).upper(), int(match.group(2)))
+
+        return (seat.seat_number.upper(), 0)
+
+    seats.sort(key=seat_sort_key)
+
+    seat_rows = []
+
+    for row_name, row_seats in groupby(
+        seats,
+        key=lambda seat: (
+            re.match(r"^([A-Za-z]+)[- ]?(\d+)$", seat.seat_number.strip()).group(1).upper()
+            if re.match(r"^([A-Za-z]+)[- ]?(\d+)$", seat.seat_number.strip())
+            else "OTHER"
+        )
+    ):
+        seat_rows.append({
+            "name": row_name,
+            "seats": list(row_seats)
+        })
 
     if len(seats) != len(selected_seat_ids):
         flash("One or more selected seats are invalid.", "danger")
