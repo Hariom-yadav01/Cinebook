@@ -1,5 +1,7 @@
 
-from flask import Blueprint, render_template, redirect, url_for, flash
+from urllib.parse import urlsplit
+
+from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_user, logout_user, login_required, current_user
 from sqlalchemy import func
 
@@ -10,14 +12,33 @@ from app.forms.auth_forms import RegistrationForm, LoginForm, LogoutForm
 auth = Blueprint("auth", __name__, url_prefix="/auth")
 
 
+def is_safe_next_url(target):
+    """Allow only relative URLs within this application."""
+    if not target or "\\" in target:
+        return False
+
+    parsed = urlsplit(target)
+
+    return (
+        not parsed.scheme
+        and not parsed.netloc
+        and parsed.path.startswith("/")
+        and not parsed.path.startswith("//")
+    )
+
+
+def default_user_destination(user):
+    if user.role == "ADMIN":
+        return url_for("admin.dashboard")
+
+    return url_for("dashboard")
+
+
 @auth.route("/register", methods=["GET", "POST"])
 def register():
 
     if current_user.is_authenticated:
-        if current_user.role == "ADMIN":
-            return redirect(url_for("admin.dashboard"))
-    
-        return redirect(url_for("dashboard"))
+        return redirect(default_user_destination(current_user))
 
     form = RegistrationForm()
 
@@ -61,11 +82,13 @@ def register():
 @auth.route("/login", methods=["GET", "POST"])
 def login():
 
-    if current_user.is_authenticated:
-        if current_user.role == "ADMIN":
-            return redirect(url_for("admin.dashboard"))
+    next_url = request.args.get("next", "")
 
-        return redirect(url_for("dashboard"))
+    if current_user.is_authenticated:
+        if is_safe_next_url(next_url):
+            return redirect(next_url)
+
+        return redirect(default_user_destination(current_user))
 
     form = LoginForm()
 
@@ -84,10 +107,11 @@ def login():
             login_user(user, remember=form.remember.data)
             flash("Welcome back!", "success")
 
-            if user.role == "ADMIN":
-                return redirect(url_for("admin.dashboard"))
+            if is_safe_next_url(next_url):
+                return redirect(next_url)
 
-            return redirect(url_for("dashboard"))
+            return redirect(default_user_destination(user))
+
         flash("Invalid email or password.", "danger")
 
     return render_template("login.html", form=form)
