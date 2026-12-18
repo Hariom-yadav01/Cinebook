@@ -87,7 +87,7 @@
     /* Additional filters */
 
     .filter-toggle {
-        text-align: center;
+        text-align: right;
         margin-bottom: 25px;
     }
 
@@ -350,11 +350,6 @@
 <!-- Categories -->
 
 <nav class="category-nav" aria-label="Movie categories">
-
-    <a href="{{ url_for('movies.movie_list') }}"
-       class="category-link {% if not selected_category %}active{% endif %}">
-        All Movies
-    </a>
 
     {% for key, label in categories.items() %}
         <a href="{{ url_for('movies.movie_list', category=key) }}"
