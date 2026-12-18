@@ -1,4 +1,4 @@
-
+from decimal import Decimal, InvalidOperation
 import re
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -427,6 +427,182 @@ def toggle_movie(movie_id):
 
     return redirect(url_for("admin.movies"))
 
+
+# --------------------------------------------------
+# MANUAL SHOW MANAGEMENT
+# --------------------------------------------------
+
+@admin_bp.route("/shows", methods=["GET", "POST"])
+@login_required
+@admin_required
+def shows():
+
+    if request.method == "POST":
+
+        movie_id = request.form.get("movie_id", "").strip()
+        screen_id = request.form.get("screen_id", "").strip()
+        show_time_text = request.form.get("show_time", "").strip()
+        price_text = request.form.get("price", "").strip()
+
+        # Validate selected movie and screen IDs.
+        try:
+            movie_id = int(movie_id)
+            screen_id = int(screen_id)
+        except (ValueError, TypeError):
+            flash("Please select a valid movie and screen.", "danger")
+            return redirect(url_for("admin.shows"))
+
+        movie = Movie.query.filter_by(
+            movie_id=movie_id,
+            is_active=True
+        ).first()
+
+        screen = db.session.get(Screen, screen_id)
+
+        if movie is None:
+            flash("Selected movie is unavailable or inactive.", "danger")
+            return redirect(url_for("admin.shows"))
+
+        if screen is None:
+            flash("Selected screen does not exist.", "danger")
+            return redirect(url_for("admin.shows"))
+
+        # A screen must contain seats before it can host a show.
+        if not Seat.query.filter_by(screen_id=screen_id).first():
+            flash("This screen has no seats. Add seats before scheduling a show.", "danger")
+            return redirect(url_for("admin.shows"))
+
+        # Parse show date and time.
+        try:
+            show_time = datetime.strptime(
+                show_time_text,
+                "%Y-%m-%dT%H:%M"
+            )
+        except (ValueError, TypeError):
+            flash("Please enter a valid show date and time.", "danger")
+            return redirect(url_for("admin.shows"))
+
+        now = datetime.now(
+            ZoneInfo("Asia/Kolkata")
+        ).replace(tzinfo=None)
+
+        if show_time <= now:
+            flash("A show cannot be scheduled in the past.", "danger")
+            return redirect(url_for("admin.shows"))
+
+        # Do not schedule a movie before its release date.
+        if movie.release_date and show_time.date() < movie.release_date:
+            flash("The show cannot be scheduled before the movie release date.", "danger")
+            return redirect(url_for("admin.shows"))
+
+        if not movie.duration_minutes or movie.duration_minutes <= 0:
+            flash("The selected movie has an invalid duration.", "danger")
+            return redirect(url_for("admin.shows"))
+
+        # Validate ticket price.
+        try:
+            price = Decimal(price_text)
+
+            if not price.is_finite() or price <= 0:
+                raise InvalidOperation
+
+        except (InvalidOperation, ValueError, TypeError):
+            flash("Enter a valid ticket price greater than zero.", "danger")
+            return redirect(url_for("admin.shows"))
+
+        if price > Decimal("100000"):
+            flash("Ticket price is too high.", "danger")
+            return redirect(url_for("admin.shows"))
+
+        # Check for overlapping shows on the same screen.
+        new_start = show_time
+        new_end = new_start + timedelta(
+            minutes=movie.duration_minutes
+        )
+        required_gap = timedelta(minutes=30)
+
+        existing_shows = Show.query.filter_by(
+            screen_id=screen_id
+        ).all()
+
+        for existing in existing_shows:
+
+            existing_duration = existing.movie.duration_minutes or 0
+
+            existing_start = existing.show_time
+            existing_end = existing_start + timedelta(
+                minutes=existing_duration
+            )
+
+            overlaps = (
+                new_start < existing_end + required_gap
+                and new_end + required_gap > existing_start
+            )
+
+            if overlaps:
+                flash(
+                    "This screen is already occupied around that time. "
+                    "Keep at least 30 minutes between shows.",
+                    "danger"
+                )
+                return redirect(url_for("admin.shows"))
+
+        # Save the new show.
+        try:
+            new_show = Show(
+                movie_id=movie.movie_id,
+                screen_id=screen.screen_id,
+                show_time=show_time,
+                price=price
+            )
+
+            db.session.add(new_show)
+            db.session.commit()
+
+            flash("Show scheduled successfully.", "success")
+
+        except IntegrityError:
+            db.session.rollback()
+            flash(
+                "A scheduling conflict occurred. Please try another time.",
+                "danger"
+            )
+
+        except Exception:
+            db.session.rollback()
+            flash("Could not schedule the show. Please try again.", "danger")
+
+        return redirect(url_for("admin.shows"))
+
+    # Only active movies should be available for scheduling.
+    movies = (
+        Movie.query
+        .filter(Movie.is_active.is_(True))
+        .order_by(Movie.title.asc())
+        .all()
+    )
+
+    # Show only screens that have seats.
+    all_screens = Screen.query.order_by(Screen.screen_id.asc()).all()
+
+    screens = [
+        screen for screen in all_screens
+        if Seat.query.filter_by(screen_id=screen.screen_id).first()
+    ]
+
+    # Display existing shows, newest first.
+    show_list = (
+        Show.query
+        .order_by(Show.show_time.desc())
+        .all()
+    )
+
+    return render_template(
+        "admin/shows.html",
+        movies=movies,
+        screens=screens,
+        shows=show_list
+    )
 
 
 # --------------------------------------------------
