@@ -1,4 +1,4 @@
-
+from sqlalchemy import text, func
 import re
 from itertools import groupby
 from datetime import datetime
@@ -76,9 +76,124 @@ def build_seat_rows(seats):
 
     return rows
 
-
 @movies_bp.route("/")
 def movie_list():
+
+    search = request.args.get("search", "").strip()
+    selected_genre = request.args.get("genre", "").strip()
+    selected_language = request.args.get("language", "").strip()
+
+    # Only active movies with a usable poster URL.
+    base_query = Movie.query.filter(
+        Movie.is_active.is_(True),
+        Movie.poster_url.isnot(None),
+        func.trim(Movie.poster_url) != ""
+    )
+
+    def get_category_movies(category_sql, order_by_rating=False):
+        movie_ids = db.session.execute(
+            text(category_sql)
+        ).scalars().all()
+
+        query = base_query.filter(
+            Movie.movie_id.in_(movie_ids)
+        )
+
+        if order_by_rating:
+            query = query.order_by(
+                Movie.rating.desc().nullslast(),
+                Movie.title.asc()
+            )
+        else:
+            query = query.order_by(
+                Movie.release_date.desc().nullslast(),
+                Movie.title.asc()
+            )
+
+        return query.all()
+
+    # Search and filters show one result list.
+    is_filtered = bool(
+        search or selected_genre or selected_language
+    )
+
+    if is_filtered:
+
+        query = base_query
+
+        if search:
+            query = query.filter(
+                Movie.title.ilike(f"%{search}%")
+            )
+
+        if selected_genre:
+            query = query.filter(
+                Movie.genre == selected_genre
+            )
+
+        if selected_language:
+            query = query.filter(
+                Movie.language == selected_language
+            )
+
+        movies = query.order_by(
+            Movie.title.asc()
+        ).all()
+
+        now_playing_movies = []
+        popular_movies = []
+
+    else:
+
+        movies = []
+
+        now_playing_movies = get_category_movies("""
+            SELECT DISTINCT movie_id
+            FROM movie_categories
+            WHERE category = 'NOW_PLAYING'
+        """)
+
+        popular_movies = get_category_movies("""
+            SELECT DISTINCT movie_id
+            FROM movie_categories
+            WHERE category IN (
+                'POPULAR_HINDI',
+                'POPULAR_REGIONAL',
+                'POPULAR_INTERNATIONAL'
+            )
+        """, order_by_rating=True)
+
+    # Filter dropdown options to match the visible catalogue.
+    genres = [
+        row[0] for row in
+        base_query.with_entities(Movie.genre)
+        .filter(Movie.genre.isnot(None))
+        .distinct()
+        .order_by(Movie.genre)
+        .all()
+    ]
+
+    languages = [
+        row[0] for row in
+        base_query.with_entities(Movie.language)
+        .filter(Movie.language.isnot(None))
+        .distinct()
+        .order_by(Movie.language)
+        .all()
+    ]
+
+    return render_template(
+        "movies.html",
+        movies=movies,
+        now_playing_movies=now_playing_movies,
+        popular_movies=popular_movies,
+        genres=genres,
+        languages=languages,
+        search=search,
+        selected_genre=selected_genre,
+        selected_language=selected_language,
+        is_filtered=is_filtered
+    )
 
     search = request.args.get("search", "").strip()
     selected_genre = request.args.get("genre", "").strip()
