@@ -5,11 +5,9 @@
 
 {% block extra_css %}
 <style>
-    /* Page header */
-
     .movies-header {
         text-align: center;
-        margin-bottom: 25px;
+        margin: 10px 0 28px;
     }
 
     .movies-header h1 {
@@ -25,42 +23,9 @@
         margin: 0;
     }
 
-    /* Category navigation */
-
-    .category-nav {
-        display: flex;
-        justify-content: center;
-        gap: 28px;
-        overflow-x: auto;
-        margin-bottom: 22px;
-        border-bottom: 1px solid #eee;
-        scrollbar-width: none;
-    }
-
-    .category-nav::-webkit-scrollbar {
-        display: none;
-    }
-
-    .category-link {
-        flex-shrink: 0;
-        padding: 10px 2px 13px;
-        color: #777;
-        font-size: 14px;
-        text-decoration: none;
-        border-bottom: 2px solid transparent;
-    }
-
-    .category-link:hover,
-    .category-link.active {
-        color: #222;
-        border-bottom-color: #222;
-    }
-
-    /* Search */
-
     .search-area {
         max-width: 570px;
-        margin: 0 auto 18px;
+        margin: 0 auto 14px;
     }
 
     .search-area .form-control {
@@ -84,11 +49,9 @@
         border-radius: 25px;
     }
 
-    /* Additional filters */
-
     .filter-toggle {
-        text-align: right;
-        margin-bottom: 25px;
+        text-align: center;
+        margin-bottom: 30px;
     }
 
     .filter-toggle button {
@@ -121,7 +84,9 @@
         border-color: #e5e5e5;
     }
 
-    /* Movie section */
+    .movie-section {
+        margin-bottom: 38px;
+    }
 
     .movie-section-heading {
         display: flex;
@@ -131,7 +96,7 @@
     }
 
     .movie-section-heading h4 {
-        font-size: 17px;
+        font-size: 18px;
         font-weight: 600;
         margin: 0;
         color: #222;
@@ -142,21 +107,26 @@
         color: #888;
     }
 
-    /* Movie cards */
+    .movie-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 16px;
+    }
 
     .movie-card {
+        min-width: 0;
         height: 100%;
         background: #fff;
-        border: 1px solid #eeeeee;
-        border-radius: 10px;
-        padding: 13px 12px;
+        border: 1px solid #eee;
+        border-radius: 9px;
+        padding: 12px;
         display: flex;
         flex-direction: column;
         transition: border-color 0.2s;
     }
 
     .movie-card:hover {
-        border-color: #cccccc;
+        border-color: #ccc;
     }
 
     .movie-card-top {
@@ -164,14 +134,14 @@
         justify-content: space-between;
         align-items: flex-start;
         gap: 8px;
-        min-height: 28px;
-        margin-bottom: 10px;
+        min-height: 32px;
+        margin-bottom: 9px;
     }
 
     .movie-title {
         color: #333;
         font-size: 12px;
-        font-weight: 500;
+        font-weight: 550;
         line-height: 1.4;
         margin: 0;
         overflow: hidden;
@@ -193,7 +163,7 @@
         align-items: center;
         justify-content: center;
         background: #fafafa;
-        border-radius: 7px;
+        border-radius: 6px;
         overflow: hidden;
         margin-bottom: 12px;
     }
@@ -202,21 +172,7 @@
         width: 135px;
         height: 195px;
         object-fit: cover;
-        border-radius: 8px;
-    }
-
-    .poster-placeholder {
-        width: 135px;
-        height: 195px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #eeeeee;
-        color: #888;
-        border-radius: 8px;
-        font-size: 12px;
-        text-align: center;
-        padding: 10px;
+        border-radius: 5px;
     }
 
     .movie-rating {
@@ -241,74 +197,56 @@
         border-radius: 5px;
     }
 
-    /* Empty state */
-
     .empty-state {
         background: #fff;
         border: 1px solid #eee;
-        border-radius: 10px;
-        padding: 45px 20px;
+        border-radius: 9px;
+        padding: 35px 20px;
         text-align: center;
-    }
-
-    .empty-state h4 {
-        font-size: 18px;
-        color: #333;
-    }
-
-    .empty-state p {
         color: #888;
         font-size: 13px;
     }
 
-    /* Responsive layout */
-
-    @media (min-width: 1200px) {
-        .movie-grid > div {
-            width: 25%;
+    @media (max-width: 1199px) {
+        .movie-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
         }
     }
 
-    @media (max-width: 1199px) {
-        .movie-grid > div {
-            width: 33.333333%;
+    @media (max-width: 991px) {
+        .movie-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
         }
     }
 
     @media (max-width: 767px) {
-        .movie-grid > div {
-            width: 50%;
+        .movie-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
         }
 
         .movie-poster {
             height: 190px;
         }
 
-        .movie-poster img,
-        .poster-placeholder {
+        .movie-poster img {
             width: 125px;
             height: 180px;
         }
     }
 
-    @media (max-width: 400px) {
+    @media (max-width: 380px) {
         .movie-card {
-            padding: 9px;
+            padding: 8px;
         }
 
         .movie-poster {
             height: 165px;
         }
 
-        .movie-poster img,
-        .poster-placeholder {
+        .movie-poster img {
             width: 110px;
             height: 155px;
-        }
-
-        .category-nav {
-            justify-content: flex-start;
-            gap: 20px;
         }
     }
 </style>
@@ -316,6 +254,7 @@
 
 
 {% block content %}
+
 {% set language_names = {
     'hi': 'Hindi',
     'en': 'English',
@@ -339,175 +278,12 @@
     'th': 'Thai'
 } %}
 
-<!-- Heading -->
-
-<div class="movies-header">
-    <h1>Discover Movies</h1>
-    <p>Find your next favourite movie.</p>
-</div>
-
-
-<!-- Categories -->
-
-<nav class="category-nav" aria-label="Movie categories">
-
-    {% for key, label in categories.items() %}
-        <a href="{{ url_for('movies.movie_list', category=key) }}"
-           class="category-link {% if selected_category == key %}active{% endif %}">
-            {{ label }}
-        </a>
-    {% endfor %}
-
-</nav>
-
-
-<!-- Search -->
-
-<form method="GET"
-      action="{{ url_for('movies.movie_list') }}"
-      class="search-area">
-
-    <input type="hidden"
-           name="category"
-           value="{{ selected_category or '' }}">
-
-    <div class="input-group">
-
-        <input
-            type="text"
-            name="search"
-            class="form-control"
-            placeholder="Search movies..."
-            value="{{ search or '' }}"
-        >
-
-        <button type="submit" class="btn btn-primary search-btn">
-            Search
-        </button>
-
-    </div>
-
-</form>
-
-
-<!-- Genre and Language Filters -->
-
-<div class="filter-toggle">
-    <button type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#movieFilters"
-            aria-expanded="false"
-            aria-controls="movieFilters">
-        Genre and Language Filters
-    </button>
-</div>
-
-<div class="collapse" id="movieFilters">
-
-    <form method="GET"
-          action="{{ url_for('movies.movie_list') }}"
-          class="filter-panel">
-
-        <input type="hidden"
-               name="category"
-               value="{{ selected_category or '' }}">
-
-        <input type="hidden"
-               name="search"
-               value="{{ search or '' }}">
-
-        <div class="row g-3">
-
-            <div class="col-md-6">
-
-                <label for="genreFilter">Genre</label>
-
-                <select name="genre"
-                        id="genreFilter"
-                        class="form-select">
-
-                    <option value="">All Genres</option>
-
-                    {% for item in genres %}
-                        <option value="{{ item }}"
-                            {% if selected_genre == item %}selected{% endif %}>
-                            {{ item }}
-                        </option>
-                    {% endfor %}
-
-                </select>
-
-            </div>
-
-            <div class="col-md-6">
-
-                <label for="languageFilter">Language</label>
-
-                <select name="language"
-                        id="languageFilter"
-                        class="form-select">
-
-                    <option value="">All Languages</option>
-
-                    {% for item in languages %}
-                        <option value="{{ item }}"
-                            {% if selected_language == item %}selected{% endif %}>
-                            {{ item }}
-                        </option>
-                    {% endfor %}
-
-                </select>
-
-            </div>
-
-            <div class="col-12 text-end">
-
-                <button type="submit" class="btn btn-primary btn-sm">
-                    Apply Filters
-                </button>
-
-            </div>
-
-        </div>
-
-    </form>
-
-</div>
-
-
-<!-- Movie List -->
-
-<div class="movie-section-heading">
-
-    <h4>
-        {% if selected_category %}
-            {{ categories[selected_category] }}
-        {% elif search %}
-            Search Results
-        {% else %}
-            Popular Movies
-        {% endif %}
-    </h4>
-
-    <span class="movie-count">
-        {{ movies|length }} movies
-    </span>
-
-</div>
-
-
-<div class="row g-3 movie-grid">
-
-    {% for movie in movies %}
-
-        <div class="col-6 col-md-4 col-lg-3">
-
+{% macro movie_cards(items) %}
+    <div class="movie-grid">
+        {% for movie in items %}
             <div class="movie-card">
 
-                <!-- Title and year -->
-
                 <div class="movie-card-top">
-
                     <h5 class="movie-title" title="{{ movie.title }}">
                         {{ movie.title }}
                     </h5>
@@ -519,39 +295,16 @@
                             —
                         {% endif %}
                     </span>
-
                 </div>
-
-
-                <!-- Poster -->
 
                 <div class="movie-poster">
-
-                    {% if movie.poster_url %}
-
-                        <img
-                            src="{{ movie.poster_url }}"
-                            alt="{{ movie.title }} poster"
-                            loading="lazy"
-                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                        >
-
-                        <div class="poster-placeholder" style="display:none;">
-                            Poster unavailable
-                        </div>
-
-                    {% else %}
-
-                        <div class="poster-placeholder">
-                            Poster unavailable
-                        </div>
-
-                    {% endif %}
-
+                    <img
+                        src="{{ movie.poster_url }}"
+                        alt="{{ movie.title }} poster"
+                        loading="lazy"
+                        onerror="this.onerror=null; this.style.display='none';"
+                    >
                 </div>
-
-
-                <!-- Movie information -->
 
                 {% if movie.rating is not none %}
                     <div class="movie-rating">
@@ -567,38 +320,172 @@
                     {{ language_names.get((movie.language or '')|lower, movie.language or 'Language not specified') }}
                 </div>
 
-                <a href="{{ url_for('movies.movie_detail', movie_id=movie.movie_id) }}"
-                   class="btn btn-primary w-100 movie-btn mt-2">
+                <a
+                    href="{{ url_for('movies.movie_detail', movie_id=movie.movie_id) }}"
+                    class="btn btn-primary w-100 movie-btn mt-2">
                     View Details
                 </a>
 
             </div>
+        {% endfor %}
+    </div>
+{% endmacro %}
 
-        </div>
 
-    {% else %}
+<div class="movies-header">
+    <h1>Discover Movies</h1>
+    <p>Find your next favourite movie.</p>
+</div>
 
-        <div class="col-12">
 
-            <div class="empty-state">
+<form method="GET"
+      action="{{ url_for('movies.movie_list') }}"
+      class="search-area">
 
-                <h4>No Movies Found</h4>
+    <div class="input-group">
+        <input
+            type="text"
+            name="search"
+            class="form-control"
+            placeholder="Search movies..."
+            value="{{ search or '' }}"
+        >
 
-                <p>
-                    No movies match your current search or filters.
-                </p>
+        <button type="submit" class="btn btn-primary search-btn">
+            Search
+        </button>
+    </div>
+
+</form>
+
+
+<div class="filter-toggle">
+    <button
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#movieFilters"
+        aria-expanded="false"
+        aria-controls="movieFilters">
+        Genre and Language Filters
+    </button>
+</div>
+
+
+<div class="collapse" id="movieFilters">
+    <form method="GET"
+          action="{{ url_for('movies.movie_list') }}"
+          class="filter-panel">
+
+        <input type="hidden" name="search" value="{{ search or '' }}">
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <label for="genreFilter">Genre</label>
+
+                <select name="genre" id="genreFilter" class="form-select">
+                    <option value="">All Genres</option>
+
+                    {% for item in genres %}
+                        <option value="{{ item }}"
+                            {% if selected_genre == item %}selected{% endif %}>
+                            {{ item }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label for="languageFilter">Language</label>
+
+                <select name="language" id="languageFilter" class="form-select">
+                    <option value="">All Languages</option>
+
+                    {% for item in languages %}
+                        <option value="{{ item }}"
+                            {% if selected_language == item %}selected{% endif %}>
+                            {{ language_names.get((item or '')|lower, item) }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-12 text-end">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    Apply Filters
+                </button>
 
                 <a href="{{ url_for('movies.movie_list') }}"
-                   class="btn btn-primary btn-sm mt-2">
-                    View All Movies
+                   class="btn btn-outline-secondary btn-sm">
+                    Clear
                 </a>
-
             </div>
 
         </div>
-
-    {% endfor %}
-
+    </form>
 </div>
+
+
+{% if is_filtered %}
+
+    <div class="movie-section">
+
+        <div class="movie-section-heading">
+            <h4>Search Results</h4>
+            <span class="movie-count">{{ movies|length }} movies</span>
+        </div>
+
+        {% if movies %}
+            {{ movie_cards(movies) }}
+        {% else %}
+            <div class="empty-state">
+                No movies match your search or selected filters.
+            </div>
+        {% endif %}
+
+    </div>
+
+{% else %}
+
+    <section class="movie-section" id="now-playing">
+
+        <div class="movie-section-heading">
+            <h4>Now Playing</h4>
+            <span class="movie-count">
+                {{ now_playing_movies|length }} movies
+            </span>
+        </div>
+
+        {% if now_playing_movies %}
+            {{ movie_cards(now_playing_movies) }}
+        {% else %}
+            <div class="empty-state">
+                No Now Playing movies are available right now.
+            </div>
+        {% endif %}
+
+    </section>
+
+
+    <section class="movie-section" id="popular-movies">
+
+        <div class="movie-section-heading">
+            <h4>Popular Movies</h4>
+            <span class="movie-count">
+                {{ popular_movies|length }} movies
+            </span>
+        </div>
+
+        {% if popular_movies %}
+            {{ movie_cards(popular_movies) }}
+        {% else %}
+            <div class="empty-state">
+                No popular movies are available right now.
+            </div>
+        {% endif %}
+
+    </section>
+
+{% endif %}
 
 {% endblock %}
