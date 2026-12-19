@@ -609,7 +609,226 @@ def shows():
 # AUTOMATIC SHOW SCHEDULING
 # --------------------------------------------------
 
+
 def build_auto_schedule():
+    """
+    Propose one future show for each eligible active movie.
+    Preserves existing shows and avoids overlapping screen timings.
+    """
+
+    now = datetime.now(
+        ZoneInfo("Asia/Kolkata")
+    ).replace(tzinfo=None)
+
+    first_day = now.date()
+    last_day = first_day + timedelta(days=13)
+
+    day_start = datetime.combine(
+        first_day, datetime.min.time()
+    )
+    day_end = datetime.combine(
+        last_day + timedelta(days=1),
+        datetime.min.time()
+    )
+
+    # Only active movies with posters and valid durations.
+    movies = (
+        Movie.query
+        .filter(
+            Movie.is_active.is_(True),
+            Movie.poster_url.isnot(None),
+            func.trim(Movie.poster_url) != "",
+            Movie.duration_minutes > 0
+        )
+        .order_by(Movie.title.asc())
+        .all()
+    )
+
+    # Only screens containing seats can host bookable shows.
+    screens = (
+        Screen.query
+        .join(Theatre)
+        .order_by(
+            Theatre.name.asc(),
+            Screen.screen_name.asc()
+        )
+        .all()
+    )
+
+    screens = [
+        screen for screen in screens
+        if Seat.query.filter_by(
+            screen_id=screen.screen_id
+        ).first()
+    ]
+
+    proposed = []
+    skipped = []
+
+    if not screens:
+        for movie in movies:
+            skipped.append({
+                "movie": movie.title,
+                "reason": "No screen with seats is available."
+            })
+        return proposed, skipped
+
+    # Include yesterday's shows because a late show may
+    # continue into the first day of this schedule.
+    existing_shows = (
+        Show.query
+        .filter(
+            Show.show_time >= day_start - timedelta(days=1),
+            Show.show_time < day_end
+        )
+        .order_by(Show.show_time.asc())
+        .all()
+    )
+
+    scheduled_movie_ids = set()
+    occupied = {}
+
+    for show in existing_shows:
+        duration = show.movie.duration_minutes or 0
+
+        if duration <= 0:
+            continue
+
+        start = show.show_time
+        end = start + timedelta(minutes=duration)
+
+        if end > now:
+            scheduled_movie_ids.add(show.movie_id)
+
+        # Record the show on every calendar day it occupies.
+        occupied_day = start.date()
+
+        while occupied_day <= end.date():
+            key = (show.screen_id, occupied_day)
+            occupied.setdefault(key, []).append((start, end))
+            occupied_day += timedelta(days=1)
+
+    for key in occupied:
+        occupied[key].sort(key=lambda item: item[0])
+
+    gap = timedelta(minutes=30)
+    opening_time = datetime.strptime(
+        "10:00", "%H:%M"
+    ).time()
+    closing_time = datetime.strptime(
+        "23:00", "%H:%M"
+    ).time()
+
+    for movie in movies:
+
+        if movie.movie_id in scheduled_movie_ids:
+            skipped.append({
+                "movie": movie.title,
+                "reason": "Already has a future show."
+            })
+            continue
+
+        if not movie.duration_minutes or movie.duration_minutes <= 0:
+            skipped.append({
+                "movie": movie.title,
+                "reason": "Invalid movie duration."
+            })
+            continue
+
+        # Never schedule before the movie's release date.
+        start_day = first_day
+
+        if movie.release_date and movie.release_date > start_day:
+            start_day = movie.release_date
+
+        best_slot = None
+
+        for day_offset in range(14):
+            current_day = first_day + timedelta(days=day_offset)
+
+            if current_day < start_day:
+                continue
+
+            closing = datetime.combine(
+                current_day, closing_time
+            )
+
+            for screen in screens:
+
+                candidate = datetime.combine(
+                    current_day, opening_time
+                )
+
+                # Round the current time up to the next 15 minutes.
+                if current_day == now.date() and candidate <= now:
+                    candidate = now.replace(
+                        second=0,
+                        microsecond=0
+                    )
+
+                    remainder = candidate.minute % 15
+
+                    if remainder:
+                        candidate += timedelta(
+                            minutes=15 - remainder
+                        )
+
+                key = (screen.screen_id, current_day)
+                intervals = occupied.get(key, [])
+
+                for existing_start, existing_end in intervals:
+                    candidate_end = candidate + timedelta(
+                        minutes=movie.duration_minutes
+                    )
+
+                    if candidate_end + gap <= existing_start:
+                        break
+
+                    if candidate < existing_end + gap:
+                        candidate = existing_end + gap
+
+                candidate_end = candidate + timedelta(
+                    minutes=movie.duration_minutes
+                )
+
+                if candidate_end <= closing:
+                    slot = (candidate, screen)
+
+                    if (
+                        best_slot is None
+                        or slot[0] < best_slot[0]
+                    ):
+                        best_slot = slot
+
+            if best_slot is not None:
+                break
+
+        if best_slot is None:
+            skipped.append({
+                "movie": movie.title,
+                "reason": "No available slot within the next 14 days."
+            })
+            continue
+
+        show_start, selected_screen = best_slot
+        show_end = show_start + timedelta(
+            minutes=movie.duration_minutes
+        )
+
+        proposed.append({
+            "movie": movie,
+            "screen": selected_screen,
+            "show_time": show_start,
+            "show_end": show_end
+        })
+
+        key = (selected_screen.screen_id, show_start.date())
+        occupied.setdefault(key, []).append(
+            (show_start, show_end)
+        )
+        occupied[key].sort(key=lambda item: item[0])
+
+    return proposed, skipped
     """
     Generate one proposed show per active movie over the next 14 days.
     Existing shows are treated as occupied screen time.
