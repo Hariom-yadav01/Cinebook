@@ -1,6 +1,5 @@
 from flask import Flask, redirect, url_for, render_template
-from flask_login import login_required, current_user
-from sqlalchemy import text
+from flask_login import login_required
 from app.forms.auth_forms import LogoutForm
 from app.routes.movies import movies_bp
 from app.routes.admin import admin_bp
@@ -43,14 +42,9 @@ def create_app():
     def home():
         return redirect(url_for("auth.login"))
 
-    @app.route("/health/db")
-    def database_health():
-        try:
-            db.session.execute(text("SELECT 1"))
-            return {"database": "connected"}, 200
-        except Exception:
-            db.session.rollback()
-            return {"database": "connection failed"}, 500
+    @app.route("/health")
+    def health():
+        return {"status": "ok"}, 200
 
     @app.route("/dashboard")
     @login_required
