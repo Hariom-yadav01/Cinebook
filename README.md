@@ -1,6 +1,6 @@
 <div align="center">
 
-# ![CineBook logo](static/images/cinebook.png) CineBook
+# CineBook
 
 ### Movie Discovery & Seat Reservation Platform
 
