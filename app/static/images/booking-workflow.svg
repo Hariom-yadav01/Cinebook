@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101010"/><stop offset="1" stop-color="#211d16"/></linearGradient>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity=".28"/></filter>
+ <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#c5a15a"/></marker>
+ <style>.h{font:700 30px Arial;fill:#f5f0e6}.sub{font:16px Arial;fill:#b5aa96}.t{font:700 18px Arial;fill:#f5f0e6}.d{font:14px Arial;fill:#d4c9b7}.node{fill:#29251e;stroke:#b8954b;stroke-width:2;rx:16;filter:url(#shadow)}.line{stroke:#c5a15a;stroke-width:3;fill:none;marker-end:url(#arrow)}.decision{fill:#342c1d;stroke:#d1ad64;stroke-width:2}</style>
+</defs>
+<rect width="1200" height="760" fill="url(#bg)"/>
+<text x="600" y="58" text-anchor="middle" class="h">CineBook — Movie Ticket Booking Workflow</text>
+<text x="600" y="88" text-anchor="middle" class="sub">Customer journey from movie discovery to booking confirmation</text>
+<!-- nodes -->
+<rect class="node" x="430" y="125" width="340" height="72"/><text class="t" x="600" y="155" text-anchor="middle">1. Browse Movies</text><text class="d" x="600" y="179" text-anchor="middle">Explore available movie catalogue</text>
+<rect class="node" x="430" y="235" width="340" height="72"/><text class="t" x="600" y="265" text-anchor="middle">2. Select Movie &amp; Show</text><text class="d" x="600" y="289" text-anchor="middle">Choose theatre, screen and showtime</text>
+<rect class="node" x="430" y="345" width="340" height="72"/><text class="t" x="600" y="375" text-anchor="middle">3. Choose Seats</text><text class="d" x="600" y="399" text-anchor="middle">View available and already-booked seats</text>
+<path class="line" d="M600 197 V232 M600 307 V342 M600 417 V452"/>
+<polygon class="decision" points="600,455 760,525 600,595 440,525"/><text class="t" x="600" y="520" text-anchor="middle">Logged in?</text><text class="d" x="600" y="543" text-anchor="middle">Authentication check</text>
+<path class="line" d="M440 525 H250 V630"/><text class="d" x="330" y="510" text-anchor="middle">No</text>
+<rect class="node" x="80" y="630" width="340" height="76"/><text class="t" x="250" y="661" text-anchor="middle">Login / Register</text><text class="d" x="250" y="685" text-anchor="middle">Then return to booking</text>
+<path class="line" d="M760 525 H950 V630"/><text class="d" x="855" y="510" text-anchor="middle">Yes</text>
+<rect class="node" x="780" y="630" width="340" height="76"/><text class="t" x="950" y="661" text-anchor="middle">4. Confirm Booking</text><text class="d" x="950" y="685" text-anchor="middle">Validate seats and save booking</text>
+<path class="line" d="M950 630 V605 H600 V598"/>
+<text x="600" y="735" text-anchor="middle" class="sub">Seat availability is checked again on the server before the booking is committed.</text>
+</svg>
