@@ -47,17 +47,17 @@ The application follows a Flask application-factory structure. Flask blueprints 
 
 The catalogue page displays movie posters, ratings, genres, languages and links to movie details. The screenshot below is a real screenshot supplied from the project; replace it with a fresh capture if the current deployed UI has changed.
 
-![CineBook movie catalogue](static/images/movie-catalogue.png)
+![CineBook movie catalogue](app/static/images/movie-catalogue.png)
 
 ### Booking workflow
 
-![CineBook customer booking workflow](static/images/booking-workflow.svg)
+![CineBook customer booking workflow](app/static/images/booking-workflow.svg)
 
 ### Database relationship overview
 
-![CineBook data model](static/images/data-model.svg)
+![CineBook data model](app/static/images/data-model.svg)
 
-> Only the genuine catalogue screenshot was available in the supplied project materials. Movie-detail, seat-selection, booking-confirmation and admin screenshots should be captured from the running application and added to `static/images/` rather than represented with mock UI images.
+> Only the genuine catalogue screenshot was available in the supplied project materials. Movie-detail, seat-selection, booking-confirmation and admin screenshots should be captured from the running application and added to `app/static/images/` rather than represented with mock UI images.
 
 ## Features
 
@@ -220,7 +220,7 @@ The movie-list route also queries a `movie_categories` table for category member
 - Unique constraints prevent duplicate seat labels within a screen and duplicate seat assignments for the same show.
 - The booking code locks selected seat rows during booking and rechecks existing booking-seat records before committing.
 
-![CineBook database model](static/images/data-model.svg)
+![CineBook database model](app/static/images/data-model.svg)
 
 ## Project Structure
 
