@@ -6,7 +6,7 @@
 
 A full-stack movie ticket reservation application built with **Python, Flask, PostgreSQL and SQLAlchemy**.
 
-[Live Application](https://movie-reservation-system-q6ef.onrender.com) · [GitHub Repository](//https://github.com/Hariom-yadav01/Cinebook)
+[Live Application](https://movie-reservation-system-q6ef.onrender.com) · [GitHub Repository](https://github.com/Hariom-yadav01/Cinebook)
 
 </div>
 
@@ -55,7 +55,7 @@ The catalogue page displays movie posters, ratings, genres, languages and links 
 
 ### Database relationship overview
 
-![CineBook data model](app/static/images/data-model.svg)
+![CineBook data model](app/static/images/data-model.png)
 
 > Only the genuine catalogue screenshot was available in the supplied project materials. Movie-detail, seat-selection, booking-confirmation and admin screenshots should be captured from the running application and added to `app/static/images/` rather than represented with mock UI images.
 
@@ -220,7 +220,7 @@ The movie-list route also queries a `movie_categories` table for category member
 - Unique constraints prevent duplicate seat labels within a screen and duplicate seat assignments for the same show.
 - The booking code locks selected seat rows during booking and rechecks existing booking-seat records before committing.
 
-![CineBook database model](app/static/images/data-model.svg)
+![CineBook database model](app/static/images/data-model.png)
 
 ## Project Structure
 
