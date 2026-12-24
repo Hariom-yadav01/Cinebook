@@ -70,7 +70,7 @@ The catalogue page displays movie posters, ratings, genres, languages and links 
 - Genre, language and catalogue-category filters.
 - Movie detail pages with metadata and future showtimes.
 - Show information including theatre, screen, date/time and ticket price.
-- Seat layout grouped by row, with natural seat ordering (for example A1, A2 … A10).
+- Seat layout grouped by row, with natural seat ordering.
 - Visual distinction between available, selected and already-booked seats.
 - Booking submission restricted to authenticated customers.
 - Server-side validation of submitted seat IDs and screen ownership.
